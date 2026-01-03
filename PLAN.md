@@ -46,9 +46,9 @@
 > **para que** los datos estén listos para ser indexados.
 
 **Tareas (Ciclo TDD):**
-- [ ] **Test:** Escribir un test que lea una línea de un `jsonl` de prueba y verifique que se instancia un objeto `DocumentChunk` válido.
-- [ ] **Implementación:** Crear el script en `data_pipeline/ingest_cst.py` que cargue el archivo y valide cada línea con el modelo Pydantic.
-- [ ] **Refactor:** Organizar el código para que sea modular y reutilizable.
+- [x] **Test:** Escribir un test que lea una línea de un `jsonl` de prueba y verifique que se instancia un objeto `DocumentChunk` válido.
+- [x] **Implementación:** Crear el script en `data_pipeline/ingest_cst.py` que cargue el archivo y valide cada línea con el modelo Pydantic.
+- [x] **Refactor:** Organizar el código para que sea modular y reutilizable.
 
 **User Story 1.2: Implementación del Retriever Lexical (BM25)**
 > **Como** usuario,
@@ -56,9 +56,9 @@
 > **para que** pueda encontrar información precisa sobre términos específicos.
 
 **Tareas (Ciclo TDD):**
-- [ ] **Test:** Escribir un test para la clase `BM25Retriever`. Debe indexar un corpus de prueba (2-3 `DocumentChunk`s) y afirmar que el método `search` devuelve los `RetrievalHit`s esperados y ordenados.
-- [ ] **Implementación:** Implementar la clase `BM25Retriever` en `retrieval/bm25.py` usando `rank-bm25`, cumpliendo con la interfaz definida.
-- [ ] **Refactor:** Aislar la lógica de indexación y búsqueda.
+- [x] **Test:** Escribir un test para la clase `BM25Retriever`. Debe indexar un corpus de prueba (2-3 `DocumentChunk`s) y afirmar que el método `search` devuelve los `RetrievalHit`s esperados y ordenados.
+- [x] **Implementación:** Implementar la clase `BM25Retriever` en `retrieval/bm25.py` usando `rank-bm25`, cumpliendo con la interfaz definida.
+- [x] **Refactor:** Aislar la lógica de indexación y búsqueda.
 
 **User Story 1.3: Implementación del Retriever Vectorial**
 > **Como** usuario,
@@ -66,9 +66,9 @@
 > **para que** encuentre respuestas aunque no use las palabras exactas del texto legal.
 
 **Tareas (Ciclo TDD):**
-- [ ] **Test:** Escribir un test para `VectorRetriever`. Usar un mock de la API de Jina y un vector store en memoria (ej. `FAISS` o `Chroma` efímero) para verificar que el método `search` retorna los `RetrievalHit`s correctos.
-- [ ] **Implementación:** Implementar la clase `VectorRetriever` en `retrieval/vector_store.py`.
-- [ ] **Refactor:** Abstraer el cliente de embeddings y el vector store para facilitar futuros cambios.
+- [x] **Test:** Escribir un test para `VectorRetriever`. Usar un mock de la API de Jina y un vector store en memoria (ej. `FAISS` o `Chroma` efímero) para verificar que el método `search` retorna los `RetrievalHit`s correctos.
+- [x] **Implementación:** Implementar la clase `VectorRetriever` en `retrieval/vector_store.py` usando `JinaEmbeddings` y `FAISS`.
+- [x] **Refactor:** Abstraer el cliente de embeddings y el vector store para facilitar futuros cambios.
 
 **User Story 1.4: Fusión Híbrida**
 > **Como** usuario,
@@ -76,9 +76,9 @@
 > **para que** la lista de documentos recuperados sea la más completa y precisa posible.
 
 **Tareas (Ciclo TDD):**
-- [ ] **Test:** Escribir un test para `HybridRetriever`. Usar mocks de `BM25Retriever` y `VectorRetriever`. Verificar que el método `retrieve` llama a ambos, y que la lógica de fusión RRF se aplica correctamente según el `alpha` provisto.
-- [ ] **Implementación:** Implementar la clase `HybridRetriever` en `retrieval/fusion.py`.
-- [ ] **Refactor:** Parametrizar las constantes de la fusión (como `rrf_k`) a través de `RetrievalSettings`.
+- [x] **Test:** Escribir un test para `HybridRetriever`. Usar mocks de `BM25Retriever` y `VectorRetriever`. Verificar que el método `retrieve` llama a ambos, y que la lógica de fusión RRF se aplica correctamente según el `alpha` provisto.
+- [x] **Implementación:** Implementar la clase `HybridRetriever` en `retrieval/fusion.py`.
+- [x] **Refactor:** Parametrizar las constantes de la fusión (como `rrf_k`) a través de `RetrievalSettings`.
 
 ---
 
