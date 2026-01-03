@@ -1,12 +1,31 @@
-import json
-from typing import List
+import argparse
 from pathlib import Path
-from core.models import DocumentChunk
+from data_pipeline.markdown_to_jsonl import markdown_to_jsonl
 
-def load_cst_chunks(file_path: Path) -> List[DocumentChunk]:
-    chunks = []
-    with open(file_path, 'r', encoding='utf-8') as f:
-        for line in f:
-            data = json.loads(line)
-            chunks.append(DocumentChunk(**data))
-    return chunks
+def main():
+    """
+    Main function to run the data ingestion pipeline.
+    """
+    parser = argparse.ArgumentParser(
+        description="Convert the CST markdown file to a JSONL file."
+    )
+    parser.add_argument(
+        "--md-path",
+        type=Path,
+        default="data/codigo_sustantivo_del_trabajo.md",
+        help="Path to the input markdown file.",
+    )
+    parser.add_argument(
+        "--jsonl-path",
+        type=Path,
+        default="data/cst.jsonl",
+        help="Path to the output JSONL file.",
+    )
+    args = parser.parse_args()
+
+    print(f"Converting {args.md_path} to {args.jsonl_path}...")
+    markdown_to_jsonl(args.md_path, args.jsonl_path)
+    print("Conversion complete.")
+
+if __name__ == "__main__":
+    main()
