@@ -53,3 +53,23 @@ The codebase is organized into the following directories:
 -   `tests/`: Contains the test suite.
 
 *TODO: Create the directories listed above.*
+
+---
+# Aprendizajes del Desarrollo (Registro Metacognitivo)
+
+Este registro documenta las lecciones aprendidas durante el desarrollo para mejorar la eficiencia y la calidad en futuras interacciones.
+
+### **Entorno y Herramientas**
+
+-   **Ejecución de Scripts:** Es mandatorio usar `uv run` para ejecutar cualquier script de Python (`uv run python mi_script.py`). Esto asegura que se resuelvan las dependencias del proyecto y evita `ModuleNotFoundError`.
+-   **Comandos de Shell:** Los comandos de shell pueden variar entre SO. `mkdir` en Windows/PowerShell no maneja la creación de múltiples directorios en una sola línea de la misma forma que en Linux. Se debe verificar la sintaxis o proceder de forma individual y segura.
+
+### **Flujo de Trabajo (TDD)**
+
+-   **Verificación > Existencia:** No se debe marcar una tarea como completa solo por la existencia de un archivo. Es crucial verificar que el contenido y la funcionalidad del archivo cumplen con los requisitos de la prueba y la User Story. (Lección de la User Story 1.2).
+-   **Integración Funcional:** La integración de un script (ej. `preprocess.py`) en el pipeline no significa solo ejecutarlo, sino refactorizar su lógica en funciones reutilizables que puedan ser llamadas y probadas dentro del proyecto.
+
+### **Implementación y Depuración**
+
+-   **Procesamiento de Jerarquías:** Para procesar datos con estructura jerárquica (como los títulos y capítulos en Markdown), un enfoque basado en una pila (stack) es más robusto y fiable que expresiones regulares simples o iteraciones lineales.
+-   **Uso de la Herramienta `replace`:** Esta herramienta requiere una coincidencia exacta. Para modificaciones complejas o cuando hay múltiples ocurrencias ambiguas, el patrón `read_file -> modificar en memoria -> write_file` es una alternativa más segura y efectiva.
