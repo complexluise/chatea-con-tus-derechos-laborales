@@ -1,0 +1,175 @@
+# **Plan de Implementación: PoC RAG "Derechos Laborales (CST Colombia)"**
+
+---
+
+#### **Filosofía Guía:**
+*   **Test-Driven Development (TDD):** Para cada funcionalidad, primero se escribirá un test que falle, luego el código para que pase, y finalmente se refactorizará.
+*   **Historias de Usuario (User Stories):** Cada bloque de trabajo se enmarca en una necesidad del usuario o del desarrollador para guiar el propósito de la implementación.
+*   **Fases (Sprints):** El desarrollo se divide en fases lógicas, donde cada una entrega un incremento funcional y probado del producto.
+
+---
+
+### **Fase 0: Fundación y Configuración del Proyecto (Sprint 0)**
+
+**Objetivo:** Establecer la estructura del proyecto, dependencias y los modelos de datos base que se usarán en toda la aplicación.
+
+**User Story 0.1: Configuración del Entorno**
+> **Como** desarrollador,
+> **quiero** una estructura de repositorio organizada y las dependencias del proyecto definidas,
+> **para que** pueda empezar a desarrollar de manera ordenada y reproducible.
+
+**Tareas (Ciclo TDD):**
+- [x] **Estructura:** Crear la estructura de directorios recomendada en `ARCHITECTURE.md` (`app/`, `graph/`, `retrieval/`, `data_pipeline/`, etc.)
+- [x] **Configuración proyecto:** usa uv init para crear el proyecto.
+- [x] **Dependencias:** Añadir las librerías iniciales: `pydantic`, `langchain`, `streamlit`, `pytest`, `rank-bm25`, etc.
+- [x] **Configuración de Tests:** Configurar `pytest` para que descubra y ejecute tests en el proyecto.
+
+**User Story 0.2: Definición de Modelos de Datos (Pydantic)**
+> **Como** desarrollador,
+> **quiero** implementar los contratos de datos (data contracts) usando Pydantic,
+> **para que** asegure la validación, consistencia y tipado estático en toda la aplicación.
+
+**Tareas (Ciclo TDD):**
+- [x] **Test:** Escribir tests para cada modelo de Pydantic (`ApiKeys`, `RetrievalSettings`, `DocumentChunk`, `RetrievalHit`, etc.) que verifiquen la correcta creación, validación de tipos y valores por defecto.
+- [x] **Implementación:** Crear un módulo (ej. `core/models.py`) y traducir las especificaciones de `ARCHITECTURE.md` a modelos `pydantic.BaseModel`.
+- [x] **Refactor:** Asegurar que los modelos sean inmutables (`frozen=True`) donde sea aplicable, siguiendo la especificación.
+
+---
+
+### **Fase 1: El Corazón del Retrieval (Backend Core)**
+
+**Objetivo:** Implementar el pipeline de ingestión de datos y el sistema de recuperación híbrida (BM25 + Vectorial) funcional y probado.
+
+**User Story 1.1: Ingestión y Chunking de Datos**
+> **Como** desarrollador,
+> **quiero** un script que procese el archivo `cst.jsonl` y lo transforme en una colección de `DocumentChunk`,
+> **para que** los datos estén listos para ser indexados.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test que lea una línea de un `jsonl` de prueba y verifique que se instancia un objeto `DocumentChunk` válido.
+- [ ] **Implementación:** Crear el script en `data_pipeline/ingest_cst.py` que cargue el archivo y valide cada línea con el modelo Pydantic.
+- [ ] **Refactor:** Organizar el código para que sea modular y reutilizable.
+
+**User Story 1.2: Implementación del Retriever Lexical (BM25)**
+> **Como** usuario,
+> **quiero** que el sistema recupere artículos relevantes basados en palabras clave exactas (ej. "indemnización"),
+> **para que** pueda encontrar información precisa sobre términos específicos.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test para la clase `BM25Retriever`. Debe indexar un corpus de prueba (2-3 `DocumentChunk`s) y afirmar que el método `search` devuelve los `RetrievalHit`s esperados y ordenados.
+- [ ] **Implementación:** Implementar la clase `BM25Retriever` en `retrieval/bm25.py` usando `rank-bm25`, cumpliendo con la interfaz definida.
+- [ ] **Refactor:** Aislar la lógica de indexación y búsqueda.
+
+**User Story 1.3: Implementación del Retriever Vectorial**
+> **Como** usuario,
+> **quiero** que el sistema recupere artículos relevantes basados en el significado semántico de mi pregunta,
+> **para que** encuentre respuestas aunque no use las palabras exactas del texto legal.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test para `VectorRetriever`. Usar un mock de la API de Jina y un vector store en memoria (ej. `FAISS` o `Chroma` efímero) para verificar que el método `search` retorna los `RetrievalHit`s correctos.
+- [ ] **Implementación:** Implementar la clase `VectorRetriever` en `retrieval/vector_store.py`.
+- [ ] **Refactor:** Abstraer el cliente de embeddings y el vector store para facilitar futuros cambios.
+
+**User Story 1.4: Fusión Híbrida**
+> **Como** usuario,
+> **quiero** que los resultados de búsqueda combinen la relevancia lexical y semántica,
+> **para que** la lista de documentos recuperados sea la más completa y precisa posible.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test para `HybridRetriever`. Usar mocks de `BM25Retriever` y `VectorRetriever`. Verificar que el método `retrieve` llama a ambos, y que la lógica de fusión RRF se aplica correctamente según el `alpha` provisto.
+- [ ] **Implementación:** Implementar la clase `HybridRetriever` en `retrieval/fusion.py`.
+- [ ] **Refactor:** Parametrizar las constantes de la fusión (como `rrf_k`) a través de `RetrievalSettings`.
+
+---
+
+### **Fase 2: Orquestación y Generación (LangGraph & LLM)**
+
+**Objetivo:** Construir el grafo de LangGraph que orqueste el flujo de recuperación, verifique la suficiencia de evidencia y genere una respuesta fundamentada.
+
+**User Story 2.1: Implementación del Grafo y Nodos Base**
+> **Como** desarrollador,
+> **quiero** un esqueleto del grafo LangGraph con su estado y nodos principales,
+> **para que** pueda orquestar el flujo completo de la consulta.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test que compile el grafo y ejecute una pasada con datos mock, verificando que el estado (`State`) se actualiza correctamente en cada nodo (ej. de `NormalizeQuery` a `HybridRetrieve`).
+- [ ] **Implementación:** Crear el `RagGraph` en `graph/rag_graph.py` y los archivos de nodos en `graph/nodes/`, implementando inicialmente `NormalizeQuery` y conectándolo con el `HybridRetriever` de la Fase 1.
+- [ ] **Refactor:** Definir el `State` como un modelo Pydantic para consistencia.
+
+**User Story 2.2: Implementación del "Sufficiency Gate"**
+> **Como** usuario,
+> **quiero** que el sistema evite darme respuestas si no tiene suficiente información,
+> **para que** no confíe en información mal fundamentada o "alucinada".
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir tests para `SufficiencyChecker`. Probar diferentes escenarios: sin hits, con hits de bajo score, con suficientes hits de buen score. Verificar que el `SufficiencyResult` (`ok=True/False`) es el esperado.
+- [ ] **Implementación:** Implementar la lógica en `graph/nodes/sufficiency.py` y añadir el nodo y el borde condicional (`conditional edge`) en el `RagGraph`.
+- [ ] **Refactor:** Hacer que los umbrales (ej. `min_docs`) sean configurables a través de `RetrievalSettings`.
+
+**User Story 2.3: Generación de Respuesta Grounded**
+> **Como** usuario,
+> **quiero** una respuesta en lenguaje natural que esté basada en la evidencia y cite los artículos del CST,
+> **para que** pueda entender la respuesta y verificar su fuente.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test para `AnswerGenerator`. Usar un LLM mock. Verificar que el prompt enviado al LLM contiene el contexto y las instrucciones correctas ("responde solo con esta evidencia", "cita los artículos"). Probar que la función extrae correctamente las citas de una respuesta simulada del LLM.
+- [ ] **Implementación:** Implementar `AnswerGenerator` en `graph/nodes/generate.py` y conectarlo en el grafo.
+- [ ] **Refactor:** Crear una clase de "prompt templates" para mantener los prompts organizados y separarlos de la lógica.
+
+---
+
+### **Fase 3: Interfaz de Usuario y Conexión (Streamlit)**
+
+**Objetivo:** Desarrollar la interfaz de usuario en Streamlit y conectarla al backend de LangGraph.
+
+**User Story 3.1: UI de Chat y Visualización de Respuestas**
+> **Como** usuario,
+> **quiero** una interfaz de chat para hacer preguntas y ver las respuestas y sus fuentes de forma clara,
+> **para que** la interacción con el sistema sea sencilla e intuitiva.
+
+**Tareas (TDD/Integration-driven):**
+- [ ] **Test (Integración):** Escribir un test de integración que llame al método `RagGraph.run` y verifique que el `UiPayload` formateado es correcto.
+- [ ] **Implementación:**
+    - [ ] Crear `app/streamlit_app.py` con la estructura básica: área de chat y sidebar.
+    - [ ] Implementar el nodo `FormatForUI` que prepara el payload final.
+    - [ ] Conectar la entrada del usuario de Streamlit para que invoque a `RagGraph.run`.
+    - [ ] Renderizar la respuesta (`answer_markdown`) y las fuentes (`sources`) en la UI.
+- [ ] **Refactor:** Modularizar los componentes de la UI en `app/ui_components.py`.
+
+**User Story 3.2: Controles y Configuración en la UI**
+> **Como** usuario,
+> **quiero** poder configurar las API Keys y los parámetros de búsqueda en la UI,
+> **para que** pueda ajustar el comportamiento del sistema a mis necesidades.
+
+**Tareas:**
+- [ ] **Implementación:** Añadir los widgets de Streamlit en la sidebar: `st.text_input(type="password")` para las keys, sliders para `alpha` y `k_final`, y un toggle para el "modo estricto".
+- [ ] **Conexión:** Vincular los valores de estos widgets al `st.session_state` y pasarlos al `RagGraph.run` a través de los objetos `ApiKeys` y `RetrievalSettings`.
+- [ ] **Verificación:** Probar manualmente en la UI que los cambios en los controles afectan la respuesta (ej. mover `alpha` a 0 debería dar resultados puramente lexicales).
+
+---
+
+### **Fase 4: Funcionalidades Avanzadas y Refinamiento**
+
+**Objetivo:** Implementar las características opcionales pero de alto impacto como el reranking y mejorar la robustez.
+
+**User Story 4.1: Reranking Opcional con Cohere**
+> **Como** usuario,
+> **quiero** que los documentos recuperados sean reordenados por un modelo especializado,
+> **para que** los fragmentos más relevantes aparezcan primero y la respuesta sea de mayor calidad.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir un test para `Reranker`. Usar un mock de la API de Cohere. Verificar que el nodo recibe una lista de hits, los procesa y devuelve una lista reordenada y truncada. Probar el fallback: si el mock de la API falla, el test debe verificar que se devuelven los hits originales sin cambios.
+- [ ] **Implementación:** Implementar el nodo `CohereRerank` en `graph/nodes/rerank.py`. Añadir la lógica condicional en `RagGraph` para activar este nodo solo si `use_rerank` está activo y la `cohere_api_key` existe.
+- [ ] **Refactor:** Centralizar el manejo de clientes de API (Jina, Cohere) en un solo lugar.
+
+---
+
+### **Fase 5: Pruebas End-to-End y Preparación para Despliegue**
+
+**Objetivo:** Realizar pruebas completas, asegurar la calidad y preparar la PoC para ser compartida.
+
+**Tareas:**
+- [ ] **Crear set de pruebas:** Elaborar una lista de 20 preguntas (basada en el PRD) para evaluar la calidad de las respuestas (citas correctas, manejo de "no encontrado", etc.).
+- [ ] **Ejecución de pruebas E2E:** Correr el set de preguntas manualmente en la UI y registrar los resultados, midiendo métricas como latencia y precisión de citas.
+- [ ] **Documentación:** Escribir un `README.md` claro con instrucciones de instalación y ejecución.
+- [ ] **Limpieza de código:** Revisar el código, añadir docstrings y asegurar que los logs no expongan información sensible.
