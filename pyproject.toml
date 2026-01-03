@@ -9,11 +9,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "faiss-cpu>=1.13.2",
+    "jinaai>=0.2.10",
+    "langchain>=1.2.0",
+    "langchain-community>=0.4.1",
     "langgraph>=1.0.5",
     "pydantic>=2.12.5",
     "pytest>=9.0.2",
     "rank-bm25>=0.2.2",
     "streamlit>=1.52.2",
+    "tiktoken>=0.12.0",
 ]
 
 [tool.setuptools.packages.find]
