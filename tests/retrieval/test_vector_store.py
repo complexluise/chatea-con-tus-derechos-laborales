@@ -69,6 +69,6 @@ def test_vector_retriever_search(sample_vector_corpus):
         assert hits[1].method == "vector"
 
         # Verify mocks were called appropriately
-        MockJinaEmbeddings.assert_called_once_with(jina_api_key="dummy_jina_key", model_name="jina-embeddings-v2-base-es")
+        MockJinaEmbeddings.assert_called_once_with(jina_api_key="dummy_jina_key", model_name="jina-embeddings-v3")
         MockFAISS.from_documents.assert_called_once()
         mock_vector_store_instance.similarity_search_with_score.assert_called_once_with(query, k=k)
