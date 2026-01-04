@@ -1,5 +1,5 @@
 from typing import List, TypedDict, Optional, Dict, Any
-from core.models import DocumentChunk, RetrievalHit
+from core.models import RetrievalHit, Citation
 
 class RagState(TypedDict):
     """
@@ -10,8 +10,13 @@ class RagState(TypedDict):
         normalized_question: The question after normalization (e.g., reformulation).
         documents: A list of relevant document chunks retrieved from the vector store.
         sufficiency_result: Optional: The result of the sufficiency check.
+        answer: Optional: The generated answer from the LLM.
+        citations: Optional: A list of citations extracted from the answer.
     """
     question: str
     normalized_question: str
     documents: List[RetrievalHit]
     sufficiency_result: Optional[Dict[str, Any]]
+    answer: Optional[str]
+    citations: Optional[List[Dict[str, Any]]]
+
