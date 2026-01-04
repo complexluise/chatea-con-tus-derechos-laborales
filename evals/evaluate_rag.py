@@ -26,6 +26,7 @@ from retrieval.vector_store import VectorRetriever
 from retrieval.fusion import HybridRetriever
 from graph.rag_graph import RagGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_community.embeddings import JinaEmbeddings
 
 # Imports de RAGAS
 from ragas import evaluate
@@ -51,14 +52,14 @@ def load_corpus() -> List[DocumentChunk]:
 
 def initialize_rag_system():
     """Inicializar el sistema RAG completo."""
-    print("📚 Cargando corpus...")
+    print("Cargando corpus...")
     corpus = load_corpus()
-    print(f"✅ Cargados {len(corpus)} documentos")
+    print(f"Cargados {len(corpus)} documentos")
 
     # Obtener API keys
     api_keys = ApiKeys()
 
-    print("🔧 Inicializando retrievers...")
+    print("Inicializando retrievers...")
     bm25_retriever = BM25Retriever(corpus=corpus)
 
     faiss_index_path = Path("faiss_index")
@@ -74,19 +75,25 @@ def initialize_rag_system():
         corpus=corpus
     )
 
-    print("🤖 Inicializando LLM...")
+    print("Inicializando LLM...")
     llm = ChatGoogleGenerativeAI(
         model="gemini-2.0-flash-exp",
         google_api_key=api_keys.google_api_key,
         temperature=0.0
     )
 
-    print("🔗 Construyendo grafo RAG...")
+    print("Construyendo grafo RAG...")
     rag_graph = RagGraph(retriever=hybrid_retriever)
     compiled_graph = rag_graph.build(llm=llm)
 
-    print("✅ Sistema RAG inicializado\n")
-    return compiled_graph
+    # Crear embeddings para RAGAS
+    embeddings = JinaEmbeddings(
+        jina_api_key=api_keys.jina_api_key,
+        model_name="jina-embeddings-v3"
+    )
+
+    print("Sistema RAG inicializado\n")
+    return compiled_graph, llm, embeddings
 
 
 def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]]:
@@ -99,7 +106,7 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
     results = []
 
     for i, question in enumerate(questions, 1):
-        print(f"🔍 [{i}/{len(questions)}] Procesando: {question[:60]}...")
+        print(f"[{i}/{len(questions)}] Procesando: {question[:60]}...")
 
         initial_state = {
             "question": question,
@@ -137,7 +144,7 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
             })
 
         except Exception as e:
-            print(f"  ❌ Error: {e}")
+            print(f"  ERROR: {e}")
             results.append({
                 "question": question,
                 "answer": f"Error: {str(e)}",
@@ -147,16 +154,18 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
     return results
 
 
-def evaluate_with_ragas(results: List[Dict], ground_truths: List[str]):
+def evaluate_with_ragas(results: List[Dict], ground_truths: List[str], llm, embeddings):
     """
     Evaluar resultados usando RAGAS.
 
     Args:
         results: Lista con question, answer, contexts
         ground_truths: Lista de respuestas correctas esperadas
+        llm: LLM de Langchain para evaluación
+        embeddings: Embeddings de Langchain para evaluación
     """
     print("\n" + "="*60)
-    print("🎯 EVALUACIÓN CON RAGAS")
+    print("EVALUACION CON RAGAS")
     print("="*60 + "\n")
 
     # Preparar dataset para RAGAS
@@ -170,10 +179,10 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str]):
     # Crear dataset de HuggingFace
     dataset = HFDataset.from_dict(data)
 
-    print("📊 Ejecutando evaluación RAGAS...")
-    print("   Métricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n")
+    print("Ejecutando evaluacion RAGAS...")
+    print("   Metricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n")
 
-    # Evaluar con RAGAS
+    # Evaluar con RAGAS usando nuestro LLM de Gemini y embeddings de Jina
     evaluation_results = evaluate(
         dataset,
         metrics=[
@@ -182,6 +191,8 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str]):
             faithfulness,
             answer_relevancy,
         ],
+        llm=llm,
+        embeddings=embeddings,
     )
 
     return evaluation_results
@@ -190,30 +201,30 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str]):
 def main():
     """Función principal de evaluación."""
     print("\n" + "="*60)
-    print("🚀 EVALUACIÓN DEL SISTEMA RAG - CST COLOMBIA")
+    print("EVALUACION DEL SISTEMA RAG - CST COLOMBIA")
     print("="*60 + "\n")
 
     # 1. Cargar dataset de evaluación
-    print("📁 Cargando dataset de evaluación...")
+    print("Cargando dataset de evaluacion...")
     eval_df = pd.read_csv("evals/datasets/cst_evaluation_dataset.csv")
     questions = eval_df["question"].tolist()
     ground_truths = eval_df["ground_truth"].tolist()
-    print(f"✅ Cargadas {len(questions)} preguntas de evaluación\n")
+    print(f"Cargadas {len(questions)} preguntas de evaluacion\n")
 
     # 2. Inicializar sistema RAG
-    compiled_graph = initialize_rag_system()
+    compiled_graph, llm, embeddings = initialize_rag_system()
 
     # 3. Ejecutar queries
-    print("🔄 Ejecutando queries en el sistema RAG...")
+    print("Ejecutando queries en el sistema RAG...")
     results = run_rag_queries(compiled_graph, questions)
-    print(f"✅ Completadas {len(results)} queries\n")
+    print(f"Completadas {len(results)} queries\n")
 
     # 4. Evaluar con RAGAS
-    evaluation_results = evaluate_with_ragas(results, ground_truths)
+    evaluation_results = evaluate_with_ragas(results, ground_truths, llm, embeddings)
 
     # 5. Mostrar resultados
     print("\n" + "="*60)
-    print("📈 RESULTADOS DE LA EVALUACIÓN")
+    print("RESULTADOS DE LA EVALUACION")
     print("="*60 + "\n")
 
     results_df = evaluation_results.to_pandas()
@@ -221,7 +232,7 @@ def main():
 
     # Calcular promedios
     print("\n" + "-"*60)
-    print("📊 MÉTRICAS PROMEDIO")
+    print("METRICAS PROMEDIO")
     print("-"*60)
     for metric in ["context_precision", "context_recall", "faithfulness", "answer_relevancy"]:
         if metric in results_df.columns:
@@ -232,10 +243,10 @@ def main():
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_path = f"evals/experiments/evaluation_{timestamp}.csv"
     results_df.to_csv(output_path, index=False)
-    print(f"\n💾 Resultados guardados en: {output_path}")
+    print(f"\nResultados guardados en: {output_path}")
 
     print("\n" + "="*60)
-    print("✅ EVALUACIÓN COMPLETADA")
+    print("EVALUACION COMPLETADA")
     print("="*60 + "\n")
 
 
