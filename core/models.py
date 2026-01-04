@@ -1,5 +1,5 @@
 from typing import Optional, Dict, Any, List, Literal
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class ApiKeys(BaseSettings):
@@ -9,7 +9,8 @@ class ApiKeys(BaseSettings):
     jina_api_key: Optional[str] = None
     cohere_api_key: Optional[str] = None
 
-    @validator("google_api_key", "jina_api_key", "cohere_api_key", pre=True)
+    @field_validator("google_api_key", "jina_api_key", "cohere_api_key", mode="before")
+    @classmethod
     def empty_string_to_none(cls, v):
         if isinstance(v, str) and v == "":
             return None
@@ -50,3 +51,8 @@ class SufficiencyResult(BaseModel):
     ok: bool
     reason: str
     signals: Dict[str, Any]
+
+class UiPayload(BaseModel):
+    answer_markdown: str
+    citations: List[Citation]
+    sources: List[RetrievalHit]
