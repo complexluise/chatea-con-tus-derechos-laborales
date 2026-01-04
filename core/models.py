@@ -1,7 +1,11 @@
-from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List, Literal
+from pydantic import BaseModel, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-class ApiKeys(BaseModel):
+class ApiKeys(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra='ignore') # Allow extra fields in .env
+
+    google_api_key: Optional[str] = None
     jina_api_key: Optional[str] = None
     cohere_api_key: Optional[str] = None
 

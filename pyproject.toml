@@ -19,6 +19,9 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "streamlit>=1.52.2",
     "tiktoken>=0.12.0",
+    "langchain-google-genai>=4.1.2",
+    "python-dotenv>=1.2.1",
+    "pydantic-settings>=2.12.0",
 ]
 
 [tool.setuptools.packages.find]
