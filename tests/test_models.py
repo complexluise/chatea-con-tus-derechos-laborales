@@ -2,10 +2,16 @@ from pydantic import BaseModel
 import pytest
 from core.models import ApiKeys, RetrievalSettings, DocumentChunk, RetrievalHit, Citation, SufficiencyResult
 
-def test_api_keys():
+def test_api_keys(monkeypatch):
+    # Unset environment variables to ensure a clean test
+    monkeypatch.setenv("JINA_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("COHERE_API_KEY", "")
+
     # Test with no keys
     keys = ApiKeys()
     assert keys.jina_api_key is None
+    assert keys.google_api_key is None
     assert keys.cohere_api_key is None
 
     # Test with Jina key

@@ -1,5 +1,5 @@
 from typing import Optional, Dict, Any, List, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class ApiKeys(BaseSettings):
@@ -8,6 +8,12 @@ class ApiKeys(BaseSettings):
     google_api_key: Optional[str] = None
     jina_api_key: Optional[str] = None
     cohere_api_key: Optional[str] = None
+
+    @validator("google_api_key", "jina_api_key", "cohere_api_key", pre=True)
+    def empty_string_to_none(cls, v):
+        if isinstance(v, str) and v == "":
+            return None
+        return v
 
 class RetrievalSettings(BaseModel):
     alpha: float = 0.6
