@@ -193,22 +193,22 @@ def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[Ra
         return None
 
 
-def format_response(result: Dict[str, Any]) -> tuple[str, List[Dict[str, Any]], List[Any]]:
+def format_response(result: Dict[str, Any]) -> tuple[str, List[Any], List[Any]]:
     """Format the graph result for display."""
-    # Use ui_payload if available
+    # Use ui_payload if available (it's a UiPayload Pydantic object)
     ui_payload = result.get("ui_payload")
 
     if ui_payload:
-        answer_text = ui_payload.get("answer_markdown", "No se generó respuesta")
-        citations = ui_payload.get("citations", [])
-        sources = ui_payload.get("sources", [])
+        # ui_payload is a UiPayload object, access attributes directly
+        answer_text = ui_payload.answer_markdown
+        citations = ui_payload.citations  # List of Citation objects
+        sources = ui_payload.sources  # List of RetrievalHit objects
         return answer_text, citations, sources
 
-    # Fallback to old format
+    # Fallback to old format (shouldn't happen with current implementation)
     answer = result.get("answer", "No se generó respuesta")
     citations = result.get("citations", [])
     documents = result.get("documents", [])
-    sufficiency = result.get("sufficiency_result", {})
 
     # Format answer
     if isinstance(answer, list):
@@ -219,10 +219,6 @@ def format_response(result: Dict[str, Any]) -> tuple[str, List[Dict[str, Any]], 
             answer_text = str(answer)
     else:
         answer_text = answer
-
-    # Check if evidence was insufficient
-    if not sufficiency.get("ok", False):
-        answer_text = f"⚠️ **Evidencia Insuficiente**\n\n{sufficiency.get('reason', 'No se encontró suficiente información.')}\n\n💡 **Sugerencia:** Intenta reformular tu pregunta o proporciona más contexto."
 
     return answer_text, citations, documents
 
@@ -299,8 +295,8 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                     with st.expander("📚 Ver Fuentes"):
                         for doc_hit in documents[:k_final]:
                             doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
-                            st.markdown(f"**Artículo {doc['articulo']}** (Score: {doc_hit.get('score', 'N/A')})")
-                            st.caption(doc.texto[:300] + "..." if len(doc.texto) > 300 else doc.texto)
+                            st.markdown(f"**Artículo {doc['chunk']['articulo']}** (Score: {doc_hit.get('score', 'N/A')})")
+                            st.caption(doc['chunk']['texto'][:300] + "..." if len(doc['chunk']['texto']) > 300 else doc['chunk']['texto'])
                             st.divider()
 
                 # Save to session state
