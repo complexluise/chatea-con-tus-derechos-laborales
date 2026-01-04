@@ -22,6 +22,8 @@ dependencies = [
     "langchain-google-genai>=4.1.2",
     "python-dotenv>=1.2.1",
     "pydantic-settings>=2.12.0",
+    "ragas>=0.4.2",
+    "datasets>=4.4.2",
 ]
 
 [tool.setuptools.packages.find]
