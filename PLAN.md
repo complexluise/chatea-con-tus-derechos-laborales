@@ -147,6 +147,23 @@
 
 ---
 
+### **Fase 2.6: Persistencia del Vector Store**
+
+**Objetivo:** Optimizar el proceso de recuperación vectorial persistiendo el índice FAISS a disco, permitiendo una inicialización más rápida.
+
+**User Story 2.6.1: Persistencia y Carga del Vector Store FAISS**
+> **Como** desarrollador,
+> **quiero** que el `VectorRetriever` guarde el índice FAISS a disco después de su creación y lo cargue si ya existe,
+> **para que** la inicialización del sistema sea más rápida y no se recalculen los embeddings innecesariamente.
+
+**Tareas (Ciclo TDD):**
+- [x] **Verificar modelo Jina:** Investigar cuál es el nombre de modelo de Jina Embeddings v3 para `langchain_community.embeddings.JinaEmbeddings` (se determinó `jina-embeddings-v3`).
+- [x] **Modificar `VectorRetriever`:** Implementar la lógica de persistencia/carga de FAISS y actualizar el `model_name` de Jina Embeddings a `jina-embeddings-v3`.
+- [x] **Actualizar `tests/test_integration.py`:** Modificar la fixture `vector_retriever` para pasar un `faiss_index_path` temporal y asegurar la limpieza.
+- [x] **Ejecutar la prueba de integración:** Verificar que todo el flujo funcione con la nueva lógica de persistencia y el modelo Jina v3.
+
+---
+
 ### **Fase 3: Interfaz de Usuario y Conexión (Streamlit)**
 
 **Objetivo:** Desarrollar la interfaz de usuario en Streamlit y conectarla al backend de LangGraph.
