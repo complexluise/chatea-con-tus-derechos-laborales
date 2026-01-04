@@ -7,7 +7,7 @@ class HybridRetriever:
     def __init__(self, bm25_retriever: BM25Retriever, vector_retriever: VectorRetriever, corpus: List[DocumentChunk]):
         self.bm25_retriever = bm25_retriever
         self.vector_retriever = vector_retriever
-        self.corpus = corpus
+        self.corpus = corpus  # TODO: Corpus esa siendo sobreutilizado para inicializar objetos
 
     def retrieve(self, query: str, settings: RetrievalSettings) -> List[RetrievalHit]:
         bm25_hits = self.bm25_retriever.search(query, k=settings.k_bm25)
