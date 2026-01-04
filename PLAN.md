@@ -128,6 +128,23 @@
 - [x] **Integración en Grafo:** Conectar `AnswerGenerator` en el grafo. El camino de "documentos suficientes" del `sufficiency_checker` debe apuntar al nuevo nodo `AnswerGenerator`.
 - [x] **Actualizar Prueba de Grafo:** Modificar el test principal del grafo (`test_rag_graph.py`) para reflejar el nuevo flujo y el estado final esperado.
 
+----------
+
+### **Fase 2.5: Pruebas de Integración de Backend (E2E)**
+
+**Objetivo:** Validar que todos los componentes del backend (pipeline de datos, retrievers, grafo LangGraph, y LLM real) funcionan en conjunto de forma correcta.
+
+**User Story 2.5.1: Ejecución del Flujo RAG de Extremo a Extremo**
+> **Como** desarrollador,
+> **quiero** una prueba de integración que ejecute el grafo RAG completo con componentes reales (LLM, Embeddings),
+> **para que** pueda asegurar que todas las partes del backend funcionan juntas como se espera.
+
+**Tareas:**
+- [x] **Configuración de API Keys:** Asegurar que las API Keys (GOOGLE_API_KEY, JINA_API_KEY) se cargan correctamente desde el entorno (via Pydantic BaseSettings).
+- [x] **Implementación del Test:** Crear el archivo `tests/test_integration.py` con las fixtures para inicializar los retrievers (BM25, Vector, Híbrido) con un corpus limitado, un LLM real (Gemini), y construir e invocar el `RagGraph`.
+- [x] **Aserciones:** Verificar que la pregunta de prueba es respondida, se citan los artículos correctos y el flujo del grafo es el esperado (incluyendo el "sufficiency gate").
+- [x] **Ejecución y Depuración:** Ejecutar el test de integración y depurar cualquier problema de configuración, importación o lógica que surja.
+
 ---
 
 ### **Fase 3: Interfaz de Usuario y Conexión (Streamlit)**
