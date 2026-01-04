@@ -231,12 +231,15 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-        # Show sources if available
+        # Show cited sources if available
         if message["role"] == "assistant" and "sources" in message:
-            with st.expander("📚 Ver Fuentes"):
+            with st.expander("📚 Ver Fuentes Citadas"):
                 for doc in message["sources"]:
                     st.markdown(f"**Artículo {doc['articulo']}**")
-                    st.caption(doc['texto'][:200] + "..." if len(doc['texto']) > 200 else doc['texto'])
+                    if 'quote' in doc:
+                        st.caption(f"*{doc['quote']}*")
+                    with st.expander(f"Ver texto completo del Artículo {doc['articulo']}"):
+                        st.text(doc['texto'])
                     st.divider()
 
 
@@ -290,24 +293,36 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 answer_text, citations, documents = format_response(result)
                 st.markdown(answer_text)
 
-                # Show sources
-                if documents:
-                    with st.expander("📚 Ver Fuentes"):
-                        for doc_hit in documents[:k_final]:
-                            # doc_hit is a RetrievalHit object with .chunk, .score, etc.
-                            doc = doc_hit.chunk
-                            st.markdown(f"**Artículo {doc.articulo}** (Score: {doc_hit.score:.3f})")
-                            st.caption(doc.texto[:300] + "..." if len(doc.texto) > 300 else doc.texto)
-                            st.divider()
+                # Show cited sources (only articles that were actually cited)
+                if citations:
+                    with st.expander("📚 Ver Fuentes Citadas"):
+                        # Create a map of chunk_id to document for quick lookup
+                        doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
 
-                # Save to session state
+                        for citation in citations:
+                            # Get the full document from the retrieved documents
+                            doc_hit = doc_map.get(citation.chunk_id)
+                            if doc_hit:
+                                doc = doc_hit.chunk
+                                st.markdown(f"**Artículo {citation.articulo}**")
+                                st.caption(f"*{citation.quote}*")
+                                with st.expander(f"Ver texto completo del Artículo {citation.articulo}"):
+                                    st.text(doc.texto)
+                                st.divider()
+
+                # Save to session state (only cited sources)
                 sources_data: list = []
-                for doc_hit in documents[:k_final]:
-                    doc = doc_hit.chunk
-                    sources_data.append({
-                        "articulo": doc.articulo,
-                        "texto": doc.texto
-                    })
+                if citations:
+                    doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
+                    for citation in citations:
+                        doc_hit = doc_map.get(citation.chunk_id)
+                        if doc_hit:
+                            doc = doc_hit.chunk
+                            sources_data.append({
+                                "articulo": doc.articulo,
+                                "texto": doc.texto,
+                                "quote": citation.quote
+                            })
 
                 st.session_state.messages.append({
                     "role": "assistant",
