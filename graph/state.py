@@ -12,6 +12,7 @@ class RagState(TypedDict):
         sufficiency_result: Optional: The result of the sufficiency check.
         answer: Optional: The generated answer from the LLM.
         citations: Optional: A list of citations extracted from the answer.
+        ui_payload: Optional: The formatted payload for UI display.
     """
     question: str
     normalized_question: str
@@ -19,4 +20,5 @@ class RagState(TypedDict):
     sufficiency_result: Optional[Dict[str, Any]]
     answer: Optional[str]
     citations: Optional[List[Dict[str, Any]]]
+    ui_payload: Optional[Dict[str, Any]]
 
