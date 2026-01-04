@@ -65,10 +65,22 @@ def generate_answer(state: RagState, llm: BaseChatModel) -> RagState:
     
     # Invoke the chain
     response = rag_chain.invoke({"context": context, "question": question})
-    
+
+    # Extract text from response
+    if isinstance(response.content, str):
+        response_text = response.content
+    elif isinstance(response.content, list) and len(response.content) > 0:
+        # Handle Gemini response format
+        if isinstance(response.content[0], dict) and "text" in response.content[0]:
+            response_text = response.content[0]["text"]
+        else:
+            response_text = str(response.content[0])
+    else:
+        response_text = str(response.content)
+
     # Parse citations from the response
-    citations = _parse_citations(response.content[0]['text'], documents) # documents is List[RetrievalHit]
-    
+    citations = _parse_citations(response_text, documents)
+
     return {
         **state,
         "answer": response.content,
