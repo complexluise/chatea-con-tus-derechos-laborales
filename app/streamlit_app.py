@@ -2,6 +2,8 @@ import streamlit as st
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 import json
+import os
+from dotenv import load_dotenv
 
 from core.models import ApiKeys, RetrievalSettings, DocumentChunk
 from retrieval.bm25 import BM25Retriever
@@ -9,6 +11,13 @@ from retrieval.vector_store import VectorRetriever
 from retrieval.fusion import HybridRetriever
 from graph.rag_graph import RagGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
+
+# Debug mode - Set to True to auto-load API keys from .env
+DEBUG = True
+
+# Load environment variables if in debug mode
+if DEBUG:
+    load_dotenv()
 
 # Page config
 st.set_page_config(
@@ -42,20 +51,33 @@ with st.sidebar:
 
     # API Keys section
     st.subheader("🔑 API Keys")
+
+    # Show debug mode indicator
+    if DEBUG:
+        st.info("🔧 **Modo DEBUG activo**: API Keys cargadas desde .env")
+
+    # In debug mode, pre-load from environment
+    default_google_key = os.getenv("GOOGLE_API_KEY", "") if DEBUG else ""
+    default_jina_key = os.getenv("JINA_API_KEY", "") if DEBUG else ""
+    default_cohere_key = os.getenv("COHERE_API_KEY", "") if DEBUG else ""
+
     google_api_key = st.text_input(
         "Google API Key (Gemini)",
+        value=default_google_key,
         type="password",
         help="Requerida para generar respuestas"
     )
 
     jina_api_key = st.text_input(
         "Jina API Key",
+        value=default_jina_key,
         type="password",
         help="Requerida para búsqueda semántica"
     )
 
     cohere_api_key = st.text_input(
         "Cohere API Key (Opcional)",
+        value=default_cohere_key,
         type="password",
         help="Opcional: para reranking de resultados"
     )
@@ -148,7 +170,8 @@ def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[Ra
 
             hybrid_retriever = HybridRetriever(
                 vector_retriever=vector_retriever,
-                bm25_retriever=bm25_retriever
+                bm25_retriever=bm25_retriever,
+                corpus=corpus
             )
 
             # Initialize LLM
@@ -276,7 +299,7 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                     with st.expander("📚 Ver Fuentes"):
                         for doc_hit in documents[:k_final]:
                             doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
-                            st.markdown(f"**Artículo {doc.articulo}** (Score: {doc_hit.score if hasattr(doc_hit, 'score') else 'N/A'})")
+                            st.markdown(f"**Artículo {doc['articulo']}** (Score: {doc_hit.get('score', 'N/A')})")
                             st.caption(doc.texto[:300] + "..." if len(doc.texto) > 300 else doc.texto)
                             st.divider()
 
