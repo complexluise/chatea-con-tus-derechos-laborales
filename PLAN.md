@@ -122,9 +122,11 @@
 > **para que** pueda entender la respuesta y verificar su fuente.
 
 **Tareas (Ciclo TDD):**
-- [x] **Test:** Escribir un test para `AnswerGenerator`. Usar un LLM mock. Verificar que el prompt enviado al LLM contiene el contexto y las instrucciones correctas ("responde solo con esta evidencia", "cita los artículos"). Probar que la función extrae correctamente las citas de una respuesta simulada del LLM.
-- [x] **Implementación:** Implementar `AnswerGenerator` en `graph/nodes/generate.py` y conectarlo en el grafo.
-- [x] **Refactor:** Crear una clase de "prompt templates" para mantener los prompts organizados y separarlos de la lógica.
+- [x] **Actualizar Estado:** Extender `RagState` en `graph/state.py` para que pueda almacenar la respuesta generada y la lista de citas.
+- [x] **Crear Prueba Unitaria:** Escribir un test para `AnswerGenerator`. Usar un LLM mock. Verificar que el prompt enviado al LLM contiene el contexto y las instrucciones correctas ("responde solo con esta evidencia", "cita los artículos"). Probar que la función extrae correctamente las citas de una respuesta simulada del LLM.
+- [x] **Implementación de Nodo:** Implementar `AnswerGenerator` en `graph/nodes/generate.py` y el módulo `graph/prompts.py` para mantener los prompts organizados y separarlos de la lógica.
+- [x] **Integración en Grafo:** Conectar `AnswerGenerator` en el grafo. El camino de "documentos suficientes" del `sufficiency_checker` debe apuntar al nuevo nodo `AnswerGenerator`.
+- [x] **Actualizar Prueba de Grafo:** Modificar el test principal del grafo (`test_rag_graph.py`) para reflejar el nuevo flujo y el estado final esperado.
 
 ---
 
