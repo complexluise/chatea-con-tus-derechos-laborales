@@ -46,9 +46,11 @@ def bm25_retriever(cst_chunks):
     return BM25Retriever(corpus=cst_chunks)
 
 @pytest.fixture(scope="module")
-def vector_retriever(cst_chunks, api_keys):
+def vector_retriever(cst_chunks, api_keys, tmp_path_factory):
+    # Create a temporary directory for FAISS index for isolation and cleanup
+    faiss_index_path = tmp_path_factory.mktemp("faiss_index")
     # VectorRetriever now handles its own embeddings and vector store creation internally
-    return VectorRetriever(corpus=cst_chunks, jina_api_key=api_keys.jina_api_key)
+    return VectorRetriever(corpus=cst_chunks, jina_api_key=api_keys.jina_api_key, faiss_index_path=faiss_index_path)
 
 @pytest.fixture(scope="module")
 def hybrid_retriever(bm25_retriever, vector_retriever, cst_chunks):
