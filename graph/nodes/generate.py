@@ -39,7 +39,7 @@ def _parse_citations(response_content: str, documents: List[RetrievalHit]) -> Li
                 quote=f"Referencia al artículo {article_num}", # Placeholder quote
                 source_url=doc_chunk.source.get("url") # source is Dict[str,str], so .get() is fine here
             )
-            citations.append(citation.model_dump())
+            citations.append(citation)
             
     return citations
 

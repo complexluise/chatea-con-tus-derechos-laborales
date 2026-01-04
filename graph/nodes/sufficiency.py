@@ -32,5 +32,5 @@ def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagStat
     
     return {
         **state,
-        "sufficiency_result": sufficiency_result.model_dump() # Convert to dict for TypedDict
+        "sufficiency_result": sufficiency_result
     }

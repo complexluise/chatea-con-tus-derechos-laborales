@@ -12,7 +12,7 @@ def format_for_ui(state: RagState) -> RagState:
     answer = state.get("answer", "")
     citations = state.get("citations", [])
     documents = state.get("documents", [])
-    sufficiency_result = state.get("sufficiency_result", {})
+    sufficiency_result = state.get("sufficiency_result")
 
     # Format answer based on sufficiency
     if isinstance(answer, list):
@@ -25,30 +25,22 @@ def format_for_ui(state: RagState) -> RagState:
         answer_markdown = answer
 
     # If evidence was insufficient, override answer
-    if not sufficiency_result.get("ok", False):
+    if sufficiency_result and not sufficiency_result.ok:
         answer_markdown = (
             f"⚠️ **Evidencia Insuficiente**\n\n"
-            f"{sufficiency_result.get('reason', 'No se encontró suficiente información.')}\n\n"
+            f"{sufficiency_result.reason}\n\n"
             f"💡 **Sugerencia:** Intenta reformular tu pregunta o proporciona más contexto."
         )
 
-    # Convert citations to Citation objects
-    citation_objects = []
-    if citations:
-        for cit in citations:
-            if isinstance(cit, dict):
-                citation_objects.append(Citation(**cit))
-            else:
-                citation_objects.append(cit)
-
+    # Citations are already Citation objects from generate_answer
     # Create UiPayload
     ui_payload = UiPayload(
         answer_markdown=answer_markdown,
-        citations=citation_objects,
+        citations=citations or [],
         sources=documents
     )
 
     return {
         **state,
-        "ui_payload": ui_payload.model_dump()
+        "ui_payload": ui_payload
     }

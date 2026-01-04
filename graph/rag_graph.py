@@ -19,7 +19,8 @@ def route_sufficiency(state: RagState) -> str:
     """
     Determines the next step based on the sufficiency check result.
     """
-    if state["sufficiency_result"]["ok"]:
+    sufficiency_result = state["sufficiency_result"]
+    if sufficiency_result.ok:
         return RagGraphDecision.SUFFICIENT_DOCUMENTS.value
     else:
         return RagGraphDecision.INSUFFICIENT_DOCUMENTS.value
