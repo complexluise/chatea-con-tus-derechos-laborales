@@ -1,0 +1,301 @@
+import streamlit as st
+from pathlib import Path
+from typing import Optional, List, Dict, Any
+import json
+
+from core.models import ApiKeys, RetrievalSettings, DocumentChunk
+from retrieval.bm25 import BM25Retriever
+from retrieval.vector_store import VectorRetriever
+from retrieval.fusion import HybridRetriever
+from graph.rag_graph import RagGraph
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+# Page config
+st.set_page_config(
+    page_title="Chatea con tus Derechos Laborales",
+    page_icon="⚖️",
+    layout="wide",
+)
+
+# Title
+st.title("⚖️ Chatea con tus Derechos Laborales")
+st.caption("Consulta el Código Sustantivo del Trabajo de Colombia")
+
+# Disclaimer
+st.info("ℹ️ **Información general, no asesoría legal.** Esta aplicación proporciona información basada en el CST, pero no constituye asesoramiento jurídico profesional.")
+
+
+# Initialize session state
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+if "rag_graph" not in st.session_state:
+    st.session_state.rag_graph = None
+
+if "retriever_initialized" not in st.session_state:
+    st.session_state.retriever_initialized = False
+
+
+# Sidebar for configuration
+with st.sidebar:
+    st.header("⚙️ Configuración")
+
+    # API Keys section
+    st.subheader("🔑 API Keys")
+    google_api_key = st.text_input(
+        "Google API Key (Gemini)",
+        type="password",
+        help="Requerida para generar respuestas"
+    )
+
+    jina_api_key = st.text_input(
+        "Jina API Key",
+        type="password",
+        help="Requerida para búsqueda semántica"
+    )
+
+    cohere_api_key = st.text_input(
+        "Cohere API Key (Opcional)",
+        type="password",
+        help="Opcional: para reranking de resultados"
+    )
+
+    # Show API key status
+    st.caption(f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}")
+    st.caption(f"✅ Jina Key: {'Configurada' if jina_api_key else '❌ No configurada'}")
+    st.caption(f"✅ Cohere Key: {'Configurada' if cohere_api_key else '❌ No configurada (opcional)'}")
+
+    st.divider()
+
+    # Retrieval settings
+    st.subheader("🔍 Parámetros de Búsqueda")
+
+    alpha = st.slider(
+        "Alpha (Vector vs Lexical)",
+        min_value=0.0,
+        max_value=1.0,
+        value=0.6,
+        step=0.1,
+        help="0 = Solo BM25 (lexical), 1 = Solo Vector (semántico)"
+    )
+
+    k_final = st.slider(
+        "Documentos Finales (k_final)",
+        min_value=3,
+        max_value=15,
+        value=8,
+        step=1,
+        help="Número de documentos a usar como contexto"
+    )
+
+    use_rerank = st.checkbox(
+        "Usar Reranking (Cohere)",
+        value=False,
+        help="Requiere Cohere API Key",
+        disabled=not cohere_api_key
+    )
+
+    strict_mode = st.checkbox(
+        "Modo Estricto",
+        value=False,
+        help="No responder sin evidencia suficiente"
+    )
+
+    st.divider()
+
+    # Index info
+    st.subheader("📊 Estado del Sistema")
+    if st.session_state.retriever_initialized:
+        st.success("✅ Sistema Inicializado")
+    else:
+        st.warning("⚠️ Sistema No Inicializado")
+
+
+def load_corpus() -> List[DocumentChunk]:
+    """Load the CST corpus from JSONL file."""
+    jsonl_path = Path("data/cst.jsonl")
+
+    if not jsonl_path.exists():
+        st.error(f"❌ No se encontró el archivo {jsonl_path}. Por favor ejecuta el pipeline de datos primero.")
+        st.stop()
+
+    corpus = []
+    with open(jsonl_path, "r", encoding="utf-8") as f:
+        for line in f:
+            data = json.loads(line)
+            corpus.append(DocumentChunk(**data))
+
+    return corpus
+
+
+def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[RagGraph]:
+    """Initialize the RAG system with retrievers and graph."""
+    try:
+        with st.spinner("🔄 Inicializando sistema RAG..."):
+            # Load corpus
+            corpus = load_corpus()
+            st.success(f"✅ Cargados {len(corpus)} documentos del CST")
+
+            # Initialize retrievers
+            bm25_retriever = BM25Retriever(corpus=corpus)
+
+            faiss_index_path = Path("faiss_index")
+            vector_retriever = VectorRetriever(
+                corpus=corpus,
+                jina_api_key=jina_api_key,
+                faiss_index_path=faiss_index_path
+            )
+
+            hybrid_retriever = HybridRetriever(
+                vector_retriever=vector_retriever,
+                bm25_retriever=bm25_retriever
+            )
+
+            # Initialize LLM
+            llm = ChatGoogleGenerativeAI(
+                model="gemini-2.0-flash-exp",
+                google_api_key=google_api_key,
+                temperature=0.0
+            )
+
+            # Build RAG graph
+            rag_graph_builder = RagGraph(retriever=hybrid_retriever)
+            compiled_graph = rag_graph_builder.build(llm=llm)
+
+            st.success("✅ Sistema RAG inicializado correctamente")
+            return compiled_graph
+
+    except Exception as e:
+        st.error(f"❌ Error al inicializar el sistema: {str(e)}")
+        return None
+
+
+def format_response(result: Dict[str, Any]) -> tuple[str, List[Dict[str, Any]], List[Any]]:
+    """Format the graph result for display."""
+    # Use ui_payload if available
+    ui_payload = result.get("ui_payload")
+
+    if ui_payload:
+        answer_text = ui_payload.get("answer_markdown", "No se generó respuesta")
+        citations = ui_payload.get("citations", [])
+        sources = ui_payload.get("sources", [])
+        return answer_text, citations, sources
+
+    # Fallback to old format
+    answer = result.get("answer", "No se generó respuesta")
+    citations = result.get("citations", [])
+    documents = result.get("documents", [])
+    sufficiency = result.get("sufficiency_result", {})
+
+    # Format answer
+    if isinstance(answer, list):
+        # Handle Gemini response format
+        if answer and isinstance(answer[0], dict) and "text" in answer[0]:
+            answer_text = answer[0]["text"]
+        else:
+            answer_text = str(answer)
+    else:
+        answer_text = answer
+
+    # Check if evidence was insufficient
+    if not sufficiency.get("ok", False):
+        answer_text = f"⚠️ **Evidencia Insuficiente**\n\n{sufficiency.get('reason', 'No se encontró suficiente información.')}\n\n💡 **Sugerencia:** Intenta reformular tu pregunta o proporciona más contexto."
+
+    return answer_text, citations, documents
+
+
+# Main chat interface
+st.divider()
+
+# Display chat messages
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+        # Show sources if available
+        if message["role"] == "assistant" and "sources" in message:
+            with st.expander("📚 Ver Fuentes"):
+                for doc in message["sources"]:
+                    st.markdown(f"**Artículo {doc['articulo']}**")
+                    st.caption(doc['texto'][:200] + "..." if len(doc['texto']) > 200 else doc['texto'])
+                    st.divider()
+
+
+# Chat input
+if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
+    # Check if API keys are provided
+    if not google_api_key or not jina_api_key:
+        st.error("❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)")
+        st.stop()
+
+    # Initialize RAG system if not already done
+    if not st.session_state.retriever_initialized:
+        compiled_graph = initialize_rag_system(jina_api_key, google_api_key)
+        if compiled_graph:
+            st.session_state.rag_graph = compiled_graph
+            st.session_state.retriever_initialized = True
+        else:
+            st.stop()
+
+    # Add user message to chat
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    # Generate response
+    with st.chat_message("assistant"):
+        with st.spinner("🤔 Pensando..."):
+            try:
+                # Create retrieval settings
+                settings = RetrievalSettings(
+                    alpha=alpha,
+                    k_final=k_final,
+                    use_rerank=use_rerank and bool(cohere_api_key),
+                    strict_mode=strict_mode
+                )
+
+                # Run the graph
+                initial_state = {
+                    "question": prompt,
+                    "normalized_question": "",
+                    "documents": [],
+                    "sufficiency_result": None,
+                    "answer": None,
+                    "citations": None,
+                    "ui_payload": None
+                }
+
+                result = st.session_state.rag_graph.invoke(initial_state)
+
+                # Format and display response
+                answer_text, citations, documents = format_response(result)
+                st.markdown(answer_text)
+
+                # Show sources
+                if documents:
+                    with st.expander("📚 Ver Fuentes"):
+                        for doc_hit in documents[:k_final]:
+                            doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
+                            st.markdown(f"**Artículo {doc.articulo}** (Score: {doc_hit.score if hasattr(doc_hit, 'score') else 'N/A'})")
+                            st.caption(doc.texto[:300] + "..." if len(doc.texto) > 300 else doc.texto)
+                            st.divider()
+
+                # Save to session state
+                sources_data = []
+                for doc_hit in documents[:k_final]:
+                    doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
+                    sources_data.append({
+                        "articulo": doc.articulo,
+                        "texto": doc.texto
+                    })
+
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": answer_text,
+                    "sources": sources_data
+                })
+
+            except Exception as e:
+                st.error(f"❌ Error al procesar la pregunta: {str(e)}")
+                import traceback
+                st.code(traceback.format_exc())
