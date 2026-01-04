@@ -210,12 +210,47 @@
 
 ---
 
-### **Fase 5: Pruebas End-to-End y Preparación para Despliegue**
+### **Fase 5: Evaluación Rigurosa con RAGAS**
+
+**Objetivo:** Implementar evaluación automatizada del sistema RAG usando métricas estándar de RAGAS para medir objetivamente la calidad del sistema.
+
+**User Story 5.1: Evaluación Automatizada con RAGAS**
+> **Como** desarrollador,
+> **quiero** evaluar el sistema RAG con métricas objetivas (context precision, context recall, faithfulness, answer relevancy),
+> **para que** pueda medir la calidad del sistema y detectar áreas de mejora.
+
+**Tareas:**
+- [x] **Instalación de Dependencias:** Agregar `ragas>=0.4.2` y `datasets>=4.4.2` al proyecto.
+- [x] **Crear Dataset de Evaluación:** Elaborar `cst_evaluation_dataset.csv` con 20 preguntas representativas del CST, incluyendo ground truth y artículos esperados.
+- [x] **Implementar Script de Evaluación:** Crear `evals/evaluate_rag.py` que:
+  - Inicialice el sistema RAG completo (retrievers + grafo + LLM)
+  - Ejecute queries sobre el dataset de evaluación
+  - Evalúe con métricas RAGAS usando Gemini como LLM evaluador
+  - Guarde resultados con timestamp en `evals/experiments/`
+- [x] **Ejecutar Evaluación Completa:** Correr evaluación con las 20 preguntas y analizar resultados.
+- [x] **Documentar Hallazgos:** Crear `EVALUATION_REPORT.md` con:
+  - Análisis detallado de cada métrica
+  - Identificación de fortalezas y debilidades
+  - Recomendaciones priorizadas de mejora
+
+**Resultados Obtenidos:**
+- Context Recall: **1.0000** ✅ (Excelente recuperación)
+- Faithfulness: **0.9635** ✅ (Alta fidelidad, pocas alucinaciones)
+- Answer Relevancy: **0.8155** ⚠️ (Aceptable, mejorable)
+- Context Precision: **NaN** ❌ (Requiere corrección técnica)
+
+**Próximos Pasos Identificados:**
+1. Corregir fallo de Context Precision
+2. Investigar pregunta con Answer Relevancy = 0.0
+3. Optimizar prompts para mayor consistencia
+4. Ampliar dataset de evaluación
+
+---
+
+### **Fase 6: Pruebas End-to-End y Preparación para Despliegue**
 
 **Objetivo:** Realizar pruebas completas, asegurar la calidad y preparar la PoC para ser compartida.
 
 **Tareas:**
-- [ ] **Crear set de pruebas:** Elaborar una lista de 20 preguntas (basada en el PRD) para evaluar la calidad de las respuestas (citas correctas, manejo de "no encontrado", etc.).
-- [ ] **Ejecución de pruebas E2E:** Correr el set de preguntas manualmente en la UI y registrar los resultados, midiendo métricas como latencia y precisión de citas.
 - [ ] **Documentación:** Escribir un `README.md` claro con instrucciones de instalación y ejecución.
 - [ ] **Limpieza de código:** Revisar el código, añadir docstrings y asegurar que los logs no expongan información sensible.
