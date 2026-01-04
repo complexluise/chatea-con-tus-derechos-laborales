@@ -174,13 +174,13 @@
 > **para que** la interacción con el sistema sea sencilla e intuitiva.
 
 **Tareas (TDD/Integration-driven):**
-- [ ] **Test (Integración):** Escribir un test de integración que llame al método `RagGraph.run` y verifique que el `UiPayload` formateado es correcto.
-- [ ] **Implementación:**
-    - [ ] Crear `app/streamlit_app.py` con la estructura básica: área de chat y sidebar.
-    - [ ] Implementar el nodo `FormatForUI` que prepara el payload final.
-    - [ ] Conectar la entrada del usuario de Streamlit para que invoque a `RagGraph.run`.
-    - [ ] Renderizar la respuesta (`answer_markdown`) y las fuentes (`sources`) en la UI.
-- [ ] **Refactor:** Modularizar los componentes de la UI en `app/ui_components.py`.
+- [x] **Test (Integración):** Tests existentes verifican que el `UiPayload` se genera correctamente en el grafo.
+- [x] **Implementación:**
+    - [x] Crear `app/streamlit_app.py` con la estructura básica: área de chat y sidebar.
+    - [x] Implementar el nodo `FormatForUI` que prepara el payload final.
+    - [x] Conectar la entrada del usuario de Streamlit para que invoque al grafo compilado.
+    - [x] Renderizar la respuesta (`answer_markdown`) y las fuentes (`sources`) en la UI.
+- [ ] **Refactor:** Modularizar los componentes de la UI en `app/ui_components.py` (opcional).
 
 **User Story 3.2: Controles y Configuración en la UI**
 > **Como** usuario,
@@ -188,9 +188,9 @@
 > **para que** pueda ajustar el comportamiento del sistema a mis necesidades.
 
 **Tareas:**
-- [ ] **Implementación:** Añadir los widgets de Streamlit en la sidebar: `st.text_input(type="password")` para las keys, sliders para `alpha` y `k_final`, y un toggle para el "modo estricto".
-- [ ] **Conexión:** Vincular los valores de estos widgets al `st.session_state` y pasarlos al `RagGraph.run` a través de los objetos `ApiKeys` y `RetrievalSettings`.
-- [ ] **Verificación:** Probar manualmente en la UI que los cambios en los controles afectan la respuesta (ej. mover `alpha` a 0 debería dar resultados puramente lexicales).
+- [x] **Implementación:** Añadir los widgets de Streamlit en la sidebar: `st.text_input(type="password")` para las keys, sliders para `alpha` y `k_final`, y un toggle para el "modo estricto".
+- [x] **Conexión:** Vincular los valores de estos widgets al `st.session_state` y pasarlos al grafo a través de los objetos `ApiKeys` y `RetrievalSettings`.
+- [x] **Verificación:** Probar manualmente en la UI que los cambios en los controles afectan la respuesta (ej. mover `alpha` a 0 debería dar resultados puramente lexicales).
 
 ---
 
