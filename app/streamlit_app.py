@@ -294,15 +294,16 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 if documents:
                     with st.expander("📚 Ver Fuentes"):
                         for doc_hit in documents[:k_final]:
-                            doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
-                            st.markdown(f"**Artículo {doc['chunk']['articulo']}** (Score: {doc_hit.get('score', 'N/A')})")
-                            st.caption(doc['chunk']['texto'][:300] + "..." if len(doc['chunk']['texto']) > 300 else doc['chunk']['texto'])
+                            # doc_hit is a RetrievalHit object with .chunk, .score, etc.
+                            doc = doc_hit.chunk
+                            st.markdown(f"**Artículo {doc.articulo}** (Score: {doc_hit.score:.3f})")
+                            st.caption(doc.texto[:300] + "..." if len(doc.texto) > 300 else doc.texto)
                             st.divider()
 
                 # Save to session state
-                sources_data = []
+                sources_data: list = []
                 for doc_hit in documents[:k_final]:
-                    doc = doc_hit.chunk if hasattr(doc_hit, 'chunk') else doc_hit
+                    doc = doc_hit.chunk
                     sources_data.append({
                         "articulo": doc.articulo,
                         "texto": doc.texto
