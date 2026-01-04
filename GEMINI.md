@@ -40,6 +40,8 @@ uv run pytest
 
 This project follows a Test-Driven Development (TDD) approach. The development process is divided into several phases, each with its own set of user stories and tasks. The `PLAN.md` file provides a detailed breakdown of these phases and tasks.
 
+Always update `PLAN.md` after make developments.
+
 The project uses Pydantic for data validation and settings management. All data models are defined in `core/models.py`.
 
 The codebase is organized into the following directories:

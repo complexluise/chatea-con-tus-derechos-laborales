@@ -102,9 +102,9 @@
 > **para que** pueda orquestar el flujo completo de la consulta.
 
 **Tareas (Ciclo TDD):**
-- [ ] **Test:** Escribir un test que compile el grafo y ejecute una pasada con datos mock, verificando que el estado (`State`) se actualiza correctamente en cada nodo (ej. de `NormalizeQuery` a `HybridRetrieve`).
-- [ ] **Implementación:** Crear el `RagGraph` en `graph/rag_graph.py` y los archivos de nodos en `graph/nodes/`, implementando inicialmente `NormalizeQuery` y conectándolo con el `HybridRetriever` de la Fase 1.
-- [ ] **Refactor:** Definir el `State` como un modelo Pydantic para consistencia.
+- [x] **Test:** Escribir un test que compile el grafo y ejecute una pasada con datos mock, verificando que el estado (`State`) se actualiza correctamente en cada nodo (ej. de `NormalizeQuery` a `HybridRetrieve`).
+- [x] **Implementación:** Crear el `RagGraph` en `graph/rag_graph.py` y los archivos de nodos en `graph/nodes/`, implementando inicialmente `NormalizeQuery` y conectándolo con el `HybridRetriever` de la Fase 1.
+- [x] **Refactor:** Definir el `State` como un modelo Pydantic para consistencia.
 
 **User Story 2.2: Implementación del "Sufficiency Gate"**
 > **Como** usuario,
