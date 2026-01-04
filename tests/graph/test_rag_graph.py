@@ -67,15 +67,16 @@ def test_rag_graph_execution_flow_sufficient_documents(mock_hybrid_retriever, mo
     assert len(final_state["documents"]) == 2
     assert final_state["documents"][0].chunk.id == "1"
     
-    # Assert sufficiency check result
-    assert final_state["sufficiency_result"]["ok"] is True
+    # Assert sufficiency check result (it's a SufficiencyResult Pydantic object)
+    assert final_state["sufficiency_result"].ok is True
 
     # Assert generated answer and citations
     assert final_state["answer"] is not None
     assert "La indemnización por despido sin justa causa" in final_state["answer"]
     assert final_state["citations"] is not None
     assert len(final_state["citations"]) == 2
-    citation_articles = {c["articulo"] for c in final_state["citations"]}
+    # Citations are Citation objects now, access attributes directly
+    citation_articles = {c.articulo for c in final_state["citations"]}
     assert "64" in citation_articles
     assert "47" in citation_articles
 
@@ -106,8 +107,8 @@ def test_rag_graph_insufficient_documents(mock_hybrid_retriever, mock_llm):
     assert final_state["normalized_question"] == "¿Pregunta con pocos documentos?"
     assert len(final_state["documents"]) == 1
     
-    # Assert sufficiency check result
-    assert final_state["sufficiency_result"]["ok"] is False
+    # Assert sufficiency check result (it's a SufficiencyResult Pydantic object)
+    assert final_state["sufficiency_result"].ok is False
 
     # Assert that no answer or citations were generated
     assert final_state.get("answer") is None

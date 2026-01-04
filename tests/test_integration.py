@@ -84,12 +84,12 @@ def test_end_to_end_rag_flow(hybrid_retriever, llm, retrieval_settings):
     assert final_state["normalized_question"] == question # Expect simple normalization here
     assert final_state["documents"] is not None
     assert len(final_state["documents"]) > 0
-    assert final_state["sufficiency_result"]["ok"] is True
+    assert final_state["sufficiency_result"].ok is True
     assert final_state["answer"] is not None
     assert "finalidad primordial" in final_state["answer"].lower()
     assert "rige en todo el territorio" in final_state["answer"].lower()
     assert final_state["citations"] is not None
     assert len(final_state["citations"]) > 0
-    citation_articles = {c["articulo"] for c in final_state["citations"]}
+    citation_articles = {c.articulo for c in final_state["citations"]}
     assert "1o" in citation_articles # Article 1: Object
     assert "2o" in citation_articles # Article 2: Territorial Application

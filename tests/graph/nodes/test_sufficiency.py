@@ -47,9 +47,9 @@ def test_sufficiency_ok(create_rag_state, mock_document_chunk, default_retrieval
     
     result_state = sufficiency_checker(state, default_retrieval_settings)
     
-    assert result_state["sufficiency_result"]["ok"] is True
-    assert "sufficient" in result_state["sufficiency_result"]["reason"].lower()
-    assert result_state["sufficiency_result"]["signals"]["num_documents"] == 2
+    assert result_state["sufficiency_result"].ok is True
+    assert "sufficient" in result_state["sufficiency_result"].reason.lower()
+    assert result_state["sufficiency_result"].signals["num_documents"] == 2
 
 def test_sufficiency_not_ok_not_enough_docs(create_rag_state, mock_document_chunk, default_retrieval_settings):
     """
@@ -62,9 +62,9 @@ def test_sufficiency_not_ok_not_enough_docs(create_rag_state, mock_document_chun
     
     result_state = sufficiency_checker(state, default_retrieval_settings)
     
-    assert result_state["sufficiency_result"]["ok"] is False
-    assert "not enough documents" in result_state["sufficiency_result"]["reason"].lower()
-    assert result_state["sufficiency_result"]["signals"]["num_documents"] == 1
+    assert result_state["sufficiency_result"].ok is False
+    assert "not enough documents" in result_state["sufficiency_result"].reason.lower()
+    assert result_state["sufficiency_result"].signals["num_documents"] == 1
 
 def test_sufficiency_not_ok_no_docs(create_rag_state, default_retrieval_settings):
     """
@@ -75,6 +75,6 @@ def test_sufficiency_not_ok_no_docs(create_rag_state, default_retrieval_settings
     
     result_state = sufficiency_checker(state, default_retrieval_settings)
     
-    assert result_state["sufficiency_result"]["ok"] is False
-    assert "no documents" in result_state["sufficiency_result"]["reason"].lower()
-    assert result_state["sufficiency_result"]["signals"]["num_documents"] == 0
+    assert result_state["sufficiency_result"].ok is False
+    assert "no documents" in result_state["sufficiency_result"].reason.lower()
+    assert result_state["sufficiency_result"].signals["num_documents"] == 0

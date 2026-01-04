@@ -72,6 +72,6 @@ def test_generate_answer_formats_prompt_and_parses_response(mock_llm, sample_rag
     assert len(result_state["citations"]) == 2
     
     # Check that the citations were parsed correctly
-    citation_articles = {c["articulo"] for c in result_state["citations"]}
+    citation_articles = {c.articulo for c in result_state["citations"]}
     assert "47" in citation_articles
     assert "64" in citation_articles
