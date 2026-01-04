@@ -9,7 +9,7 @@ def retrieve_documents(state: RagState, retriever: HybridRetriever) -> RagState:
     print("--- retrieving documents ---")
     normalized_question = state["normalized_question"]
     
-    # For now, we use default retrieval settings.
+    # TODO: For now, we use default retrieval settings.
     # This can be expanded to take settings from the state.
     settings = RetrievalSettings()
     

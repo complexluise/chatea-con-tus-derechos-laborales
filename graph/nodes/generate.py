@@ -67,7 +67,7 @@ def generate_answer(state: RagState, llm: BaseChatModel) -> RagState:
     response = rag_chain.invoke({"context": context, "question": question})
     
     # Parse citations from the response
-    citations = _parse_citations(response.content, documents) # documents is List[RetrievalHit]
+    citations = _parse_citations(response.content[0]['text'], documents) # documents is List[RetrievalHit]
     
     return {
         **state,

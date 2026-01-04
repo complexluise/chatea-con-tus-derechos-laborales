@@ -21,7 +21,7 @@ def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagStat
         is_sufficient = True
         reason = f"Sufficient documents found ({num_documents} >= {settings.min_docs})."
 
-    sufficiency_result = SufficiencyResult(
+    sufficiency_result = SufficiencyResult(  # TODO: Esta suficiencia es muy blanda, deberia usarse un llm para decidir si los documentos recuperados permiten responder la pregunta.
         ok=is_sufficient,
         reason=reason,
         signals={
