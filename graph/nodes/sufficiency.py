@@ -1,5 +1,5 @@
+from core.models import RetrievalSettings, SufficiencyResult
 from graph.state import RagState
-from core.models import SufficiencyResult, RetrievalSettings
 
 
 def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagState:

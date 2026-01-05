@@ -5,8 +5,8 @@ Este nodo filtra preguntas que están fuera del dominio del CST,
 protegiendo contra uso inadecuado y desperdicio de tokens.
 """
 
-import pytest
 from unittest.mock import Mock, patch
+
 from graph.nodes.scope_check import check_scope
 from graph.state import RagState
 

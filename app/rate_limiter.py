@@ -5,7 +5,6 @@ Este módulo implementa un rate limiter que restringe el número de consultas
 cuando se usan API keys por defecto, protegiendo contra costos excesivos.
 """
 
-from typing import Optional
 from core.models import ApiKeys
 
 
@@ -81,7 +80,7 @@ class RateLimiter:
         """
         self.query_count = 0
 
-    def get_remaining_queries(self, api_keys: ApiKeys) -> Optional[int]:
+    def get_remaining_queries(self, api_keys: ApiKeys) -> int | None:
         """
         Obtiene el número de queries restantes.
 

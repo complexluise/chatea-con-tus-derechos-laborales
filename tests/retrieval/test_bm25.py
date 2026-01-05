@@ -1,5 +1,4 @@
-import pytest
-from core.models import DocumentChunk, RetrievalHit
+from core.models import DocumentChunk
 from retrieval.bm25 import BM25Retriever
 
 

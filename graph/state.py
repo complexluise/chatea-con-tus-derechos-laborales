@@ -1,5 +1,6 @@
-from typing import List, TypedDict, Optional, Dict, Any
-from core.models import RetrievalHit, Citation, SufficiencyResult, UiPayload
+from typing import TypedDict
+
+from core.models import Citation, RetrievalHit, SufficiencyResult, UiPayload
 
 
 class RagState(TypedDict):
@@ -21,9 +22,9 @@ class RagState(TypedDict):
     question: str
     normalized_question: str
     is_in_scope: bool
-    scope_message: Optional[str]
-    documents: List[RetrievalHit]
-    sufficiency_result: Optional[SufficiencyResult]
-    answer: Optional[str]
-    citations: Optional[List[Citation]]
-    ui_payload: Optional[UiPayload]
+    scope_message: str | None
+    documents: list[RetrievalHit]
+    sufficiency_result: SufficiencyResult | None
+    answer: str | None
+    citations: list[Citation] | None
+    ui_payload: UiPayload | None

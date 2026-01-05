@@ -1,6 +1,5 @@
 import json
-import pytest
-from pathlib import Path
+
 from data_pipeline.markdown_to_jsonl import markdown_to_jsonl
 
 
@@ -35,7 +34,7 @@ def test_markdown_to_jsonl(tmp_path):
 
     assert jsonl_file.exists()
 
-    with open(jsonl_file, "r", encoding="utf-8") as f:
+    with open(jsonl_file, encoding="utf-8") as f:
         lines = f.readlines()
 
     assert len(lines) == 3  # Expecting 3 articles

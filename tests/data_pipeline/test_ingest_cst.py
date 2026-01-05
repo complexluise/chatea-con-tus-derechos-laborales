@@ -1,8 +1,3 @@
-import json
-import pytest
-from core.models import DocumentChunk
-
-
 def test_document_chunk_from_jsonl_file(tmp_path):
     # Create a temporary cst.jsonl file for the test
     test_jsonl_content = '{"id": "CST-ART-64", "norma": "CST", "articulo": "64", "estructura": {"libro": "primero", "titulo": "I", "capitulo": "IV"}, "texto": "Contrato de trabajo a término indefinido. El contrato de trabajo a término indefinido es el que se pacta por tiempo indeterminado.", "source": {"nombre": "CST", "version": "1.0", "url": "http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo_pr001.html"}}'

@@ -2,6 +2,7 @@
 Script helper to run the Streamlit application.
 Usage: uv run python run_app.py
 """
+
 import subprocess
 import sys
 

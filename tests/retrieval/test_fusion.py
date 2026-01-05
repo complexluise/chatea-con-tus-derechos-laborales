@@ -1,8 +1,10 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
+
 from core.models import DocumentChunk, RetrievalHit, RetrievalSettings
-from retrieval.fusion import HybridRetriever
 from retrieval.bm25 import BM25Retriever
+from retrieval.fusion import HybridRetriever
 from retrieval.vector_store import VectorRetriever
 
 
@@ -92,17 +94,13 @@ def test_hybrid_retriever_retrieve(sample_chunks):
     settings_vector_favored = RetrievalSettings(
         alpha=1.0, k_vector=3, k_bm25=3, k_fused=3, rrf_k=60
     )
-    fused_hits_vector_favored = hybrid_retriever.retrieve(
-        query, settings_vector_favored
-    )
+    fused_hits_vector_favored = hybrid_retriever.retrieve(query, settings_vector_favored)
     assert (
         fused_hits_vector_favored[0].chunk.id == "CST-ART-2"
     )  # chunk2 should be ranked higher due to vector preference
 
     # Test with alpha = 0 (favoring bm25 retriever)
-    settings_bm25_favored = RetrievalSettings(
-        alpha=0.0, k_vector=3, k_bm25=3, k_fused=3, rrf_k=60
-    )
+    settings_bm25_favored = RetrievalSettings(alpha=0.0, k_vector=3, k_bm25=3, k_fused=3, rrf_k=60)
     fused_hits_bm25_favored = hybrid_retriever.retrieve(query, settings_bm25_favored)
     assert (
         fused_hits_bm25_favored[0].chunk.id == "CST-ART-1"

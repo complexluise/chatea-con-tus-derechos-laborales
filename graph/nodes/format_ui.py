@@ -1,6 +1,5 @@
-from typing import Dict, Any
+from core.models import UiPayload
 from graph.state import RagState
-from core.models import UiPayload, Citation, RetrievalHit
 
 
 def format_for_ui(state: RagState) -> RagState:

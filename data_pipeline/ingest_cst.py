@@ -1,12 +1,12 @@
 import argparse
-from pathlib import Path
-from typing import List
 import json
+from pathlib import Path
+
 from core.models import DocumentChunk
 from data_pipeline.markdown_to_jsonl import markdown_to_jsonl
 
 
-def load_cst_chunks(jsonl_path: Path) -> List[DocumentChunk]:
+def load_cst_chunks(jsonl_path: Path) -> list[DocumentChunk]:
     """
     Loads DocumentChunk objects from a JSONL file.
 
@@ -24,7 +24,7 @@ def load_cst_chunks(jsonl_path: Path) -> List[DocumentChunk]:
     return chunks
 
 
-def run_ingestion_pipeline(md_path: Path, jsonl_path: Path) -> List[DocumentChunk]:
+def run_ingestion_pipeline(md_path: Path, jsonl_path: Path) -> list[DocumentChunk]:
     """
     Orchestrates the full data ingestion pipeline:
     1. Converts markdown file to JSONL.

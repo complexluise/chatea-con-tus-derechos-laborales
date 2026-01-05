@@ -1,16 +1,15 @@
-from typing import Optional, Dict, Any, List, Literal
-from pydantic import BaseModel, Field, field_validator
+from typing import Any, Literal
+
+from pydantic import BaseModel, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class ApiKeys(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", extra="ignore"
-    )  # Allow extra fields in .env
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")  # Allow extra fields in .env
 
-    google_api_key: Optional[str] = None
-    jina_api_key: Optional[str] = None
-    cohere_api_key: Optional[str] = None
+    google_api_key: str | None = None
+    jina_api_key: str | None = None
+    cohere_api_key: str | None = None
 
     @field_validator("google_api_key", "jina_api_key", "cohere_api_key", mode="before")
     @classmethod
@@ -36,9 +35,9 @@ class DocumentChunk(BaseModel):
     id: str
     norma: str
     articulo: str
-    estructura: Dict[str, str]
+    estructura: dict[str, str]
     texto: str
-    source: Dict[str, str]
+    source: dict[str, str]
 
 
 class RetrievalHit(BaseModel):
@@ -52,16 +51,16 @@ class Citation(BaseModel):
     chunk_id: str
     articulo: str
     quote: str
-    source_url: Optional[str] = None
+    source_url: str | None = None
 
 
 class SufficiencyResult(BaseModel):
     ok: bool
     reason: str
-    signals: Dict[str, Any]
+    signals: dict[str, Any]
 
 
 class UiPayload(BaseModel):
     answer_markdown: str
-    citations: List[Citation]
-    sources: List[RetrievalHit]
+    citations: list[Citation]
+    sources: list[RetrievalHit]

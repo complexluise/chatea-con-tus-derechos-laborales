@@ -1,10 +1,12 @@
-import pytest
 from unittest.mock import MagicMock, patch
-from core.models import DocumentChunk, RetrievalHit
-from retrieval.vector_store import VectorRetriever
-from langchain_core.documents import Document as LCDocument
+
+import pytest
 from langchain_community.embeddings import JinaEmbeddings
 from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document as LCDocument
+
+from core.models import DocumentChunk
+from retrieval.vector_store import VectorRetriever
 
 
 @pytest.fixture
@@ -38,9 +40,10 @@ def sample_vector_corpus():
 
 def test_vector_retriever_search(sample_vector_corpus):
     # Mock JinaEmbeddings and FAISS to avoid actual API calls and file operations
-    with patch("retrieval.vector_store.JinaEmbeddings") as MockJinaEmbeddings, patch(
-        "retrieval.vector_store.FAISS"
-    ) as MockFAISS:
+    with (
+        patch("retrieval.vector_store.JinaEmbeddings") as MockJinaEmbeddings,
+        patch("retrieval.vector_store.FAISS") as MockFAISS,
+    ):
         mock_embedding_model = MagicMock(spec=JinaEmbeddings)
         MockJinaEmbeddings.return_value = mock_embedding_model
 
@@ -90,9 +93,7 @@ def test_vector_retriever_search(sample_vector_corpus):
         )
 
         # Instantiate VectorRetriever with a dummy API key, as JinaEmbeddings is mocked
-        retriever = VectorRetriever(
-            corpus=sample_vector_corpus, jina_api_key="dummy_jina_key"
-        )
+        retriever = VectorRetriever(corpus=sample_vector_corpus, jina_api_key="dummy_jina_key")
 
         query = "¿Quiénes son considerados trabajadores?"
         k = 2
@@ -115,6 +116,4 @@ def test_vector_retriever_search(sample_vector_corpus):
             jina_api_key="dummy_jina_key", model_name="jina-embeddings-v3"
         )
         MockFAISS.from_documents.assert_called_once()
-        mock_vector_store_instance.similarity_search_with_score.assert_called_once_with(
-            query, k=k
-        )
+        mock_vector_store_instance.similarity_search_with_score.assert_called_once_with(query, k=k)

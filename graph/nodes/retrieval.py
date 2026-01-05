@@ -1,6 +1,6 @@
+from core.models import RetrievalSettings
 from graph.state import RagState
 from retrieval.fusion import HybridRetriever
-from core.models import RetrievalSettings
 
 
 def retrieve_documents(state: RagState, retriever: HybridRetriever) -> RagState:

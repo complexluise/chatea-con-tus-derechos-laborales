@@ -1,18 +1,19 @@
-import streamlit as st
-from pathlib import Path
-from typing import Optional, List, Dict, Any
 import json
 import os
-from dotenv import load_dotenv
+from pathlib import Path
+from typing import Any
 
-from core.models import ApiKeys, RetrievalSettings, DocumentChunk
-from retrieval.bm25 import BM25Retriever
-from retrieval.vector_store import VectorRetriever
-from retrieval.fusion import HybridRetriever
-from graph.rag_graph import RagGraph
+import streamlit as st
+from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from app.rate_limiter import RateLimiter
+
 from app.conversation_memory import ConversationMemory
+from app.rate_limiter import RateLimiter
+from core.models import ApiKeys, DocumentChunk, RetrievalSettings
+from graph.rag_graph import RagGraph
+from retrieval.bm25 import BM25Retriever
+from retrieval.fusion import HybridRetriever
+from retrieval.vector_store import VectorRetriever
 
 # Debug mode - Set to True to auto-load API keys from .env
 DEBUG = True
@@ -106,9 +107,7 @@ with st.sidebar:
     )
 
     # Show API key status
-    st.caption(
-        f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}"
-    )
+    st.caption(f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}")
     st.caption(f"✅ Jina Key: {'Configurada' if jina_api_key else '❌ No configurada'}")
     st.caption(
         f"✅ Cohere Key: {'Configurada' if cohere_api_key else '❌ No configurada (opcional)'}"
@@ -158,7 +157,7 @@ with st.sidebar:
         st.warning("⚠️ Sistema No Inicializado")
 
 
-def load_corpus() -> List[DocumentChunk]:
+def load_corpus() -> list[DocumentChunk]:
     """Load the CST corpus from JSONL file."""
     jsonl_path = Path("data/cst.jsonl")
 
@@ -169,7 +168,7 @@ def load_corpus() -> List[DocumentChunk]:
         st.stop()
 
     corpus = []
-    with open(jsonl_path, "r", encoding="utf-8") as f:
+    with open(jsonl_path, encoding="utf-8") as f:
         for line in f:
             data = json.loads(line)
             corpus.append(DocumentChunk(**data))
@@ -177,7 +176,7 @@ def load_corpus() -> List[DocumentChunk]:
     return corpus
 
 
-def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[RagGraph]:
+def initialize_rag_system(jina_api_key: str, google_api_key: str) -> RagGraph | None:
     """Initialize the RAG system with retrievers and graph."""
     try:
         with st.spinner("🔄 Inicializando sistema RAG..."):
@@ -220,7 +219,7 @@ def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[Ra
         return None
 
 
-def format_response(result: Dict[str, Any]) -> tuple[str, List[Any], List[Any]]:
+def format_response(result: dict[str, Any]) -> tuple[str, list[Any], list[Any]]:
     """Format the graph result for display."""
     # Use ui_payload if available (it's a UiPayload Pydantic object)
     ui_payload = result.get("ui_payload")
@@ -265,9 +264,7 @@ for message in st.session_state.messages:
                     st.markdown(f"**Artículo {doc['articulo']}**")
                     if "quote" in doc:
                         st.caption(f"*{doc['quote']}*")
-                    with st.expander(
-                        f"Ver texto completo del Artículo {doc['articulo']}"
-                    ):
+                    with st.expander(f"Ver texto completo del Artículo {doc['articulo']}"):
                         st.text(doc["texto"])
                     st.divider()
 
@@ -292,11 +289,11 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
     if not st.session_state.rate_limiter.can_make_query(api_keys):
         remaining = st.session_state.rate_limiter.get_remaining_queries(api_keys)
         st.error(
-            f"⚠️ **Límite de Consultas Alcanzado**\n\n"
-            f"Has usado tu límite de 5 preguntas con las API keys por defecto.\n\n"
-            f"💡 **Para uso ilimitado:** Configura tus propias API keys en la sidebar:\n"
-            f"- [Google API Key](https://makersuite.google.com/app/apikey) (Gemini - gratis)\n"
-            f"- [Jina API Key](https://jina.ai/) (Embeddings - gratis hasta 1M tokens/mes)"
+            "⚠️ **Límite de Consultas Alcanzado**\n\n"
+            "Has usado tu límite de 5 preguntas con las API keys por defecto.\n\n"
+            "💡 **Para uso ilimitado:** Configura tus propias API keys en la sidebar:\n"
+            "- [Google API Key](https://makersuite.google.com/app/apikey) (Gemini - gratis)\n"
+            "- [Jina API Key](https://jina.ai/) (Embeddings - gratis hasta 1M tokens/mes)"
         )
         st.stop()
 

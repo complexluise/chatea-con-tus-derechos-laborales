@@ -1,20 +1,20 @@
 import json
 import re
-from pathlib import Path
-from typing import Dict, Any, List, Tuple
 import uuid
+from pathlib import Path
+from typing import Any
 
 from core.models import DocumentChunk
 from data_pipeline.preprocessing import preprocess_text
 
 
-def parse_structure_from_lines(lines: List[str]) -> Dict[str, str]:
+def parse_structure_from_lines(lines: list[str]) -> dict[str, str]:
     """
     Extracts the hierarchical structure from lines preceding an article
     using a stack-based approach to handle nested markdown headers.
     """
     structure = {}
-    stack: List[Tuple[int, str]] = []  # Each item is a tuple of (level, title)
+    stack: list[tuple[int, str]] = []  # Each item is a tuple of (level, title)
     heading_re = re.compile(r"^(#+)\s+(.*)$")
 
     for line in lines:
@@ -56,7 +56,7 @@ def markdown_to_jsonl(md_path: Path, jsonl_path: Path) -> None:
     # The first split will be content before the first article.
     chunks = re.split(r"(?=^##\s+ARTICULO)", preprocessed_text, flags=re.MULTILINE)
 
-    articles: List[Dict[str, Any]] = []
+    articles: list[dict[str, Any]] = []
 
     # Start from the second element, as the first is header content
     for i in range(1, len(chunks)):
@@ -67,9 +67,7 @@ def markdown_to_jsonl(md_path: Path, jsonl_path: Path) -> None:
         body_lines = lines[1:]
 
         # Extract article number and title from the header
-        match = re.match(
-            r"^##\s+ARTICULO\s+(\w+)\.?\s*(.*)", header_line, re.IGNORECASE
-        )
+        match = re.match(r"^##\s+ARTICULO\s+(\w+)\.?\s*(.*)", header_line, re.IGNORECASE)
         if not match:
             continue
 

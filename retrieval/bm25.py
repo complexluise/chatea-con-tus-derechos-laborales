@@ -1,15 +1,15 @@
-from typing import List
 from rank_bm25 import BM25Okapi
+
 from core.models import DocumentChunk, RetrievalHit
 
 
 class BM25Retriever:
-    def __init__(self, corpus: List[DocumentChunk]):
+    def __init__(self, corpus: list[DocumentChunk]):
         self.corpus = corpus
         self.texts = [chunk.texto for chunk in corpus]
         self.bm25 = BM25Okapi([text.split(" ") for text in self.texts])
 
-    def search(self, query: str, k: int) -> List[RetrievalHit]:
+    def search(self, query: str, k: int) -> list[RetrievalHit]:
         tokenized_query = query.split(" ")
         doc_scores = self.bm25.get_scores(tokenized_query)
 
@@ -24,10 +24,6 @@ class BM25Retriever:
         # Create RetrievalHit objects
         hits = []
         for rank, (score, chunk) in enumerate(scored_chunks[:k]):
-            hits.append(
-                RetrievalHit(
-                    chunk=chunk, score=float(score), rank=rank + 1, method="bm25"
-                )
-            )
+            hits.append(RetrievalHit(chunk=chunk, score=float(score), rank=rank + 1, method="bm25"))
 
         return hits

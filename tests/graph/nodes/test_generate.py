@@ -1,10 +1,11 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from graph.state import RagState
-from core.models import RetrievalHit, DocumentChunk, Citation
+from core.models import DocumentChunk, RetrievalHit
 from graph.nodes.generate import generate_answer
+from graph.state import RagState
 
 
 # Custom mock class to simulate LLM response with a direct content attribute

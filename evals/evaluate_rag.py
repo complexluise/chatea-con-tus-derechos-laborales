@@ -8,12 +8,12 @@ Este script evalúa el sistema RAG con métricas de:
 - Answer Relevancy: Relevancia de la respuesta a la pregunta
 """
 
-import os
 import json
-import pandas as pd
-from pathlib import Path
-from typing import List, Dict, Any
 from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
 
 # Configurar variables de entorno
 from dotenv import load_dotenv
@@ -21,30 +21,31 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Imports del sistema RAG
-from core.models import ApiKeys, RetrievalSettings, DocumentChunk
-from retrieval.bm25 import BM25Retriever
-from retrieval.vector_store import VectorRetriever
-from retrieval.fusion import HybridRetriever
-from graph.rag_graph import RagGraph
-from langchain_google_genai import ChatGoogleGenerativeAI
+from datasets import Dataset as HFDataset
 from langchain_community.embeddings import JinaEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 # Imports de RAGAS
 from ragas import evaluate
 from ragas.metrics import (
+    answer_relevancy,
     context_precision,
     context_recall,
     faithfulness,
-    answer_relevancy,
 )
-from datasets import Dataset as HFDataset
+
+from core.models import ApiKeys, DocumentChunk
+from graph.rag_graph import RagGraph
+from retrieval.bm25 import BM25Retriever
+from retrieval.fusion import HybridRetriever
+from retrieval.vector_store import VectorRetriever
 
 
-def load_corpus() -> List[DocumentChunk]:
+def load_corpus() -> list[DocumentChunk]:
     """Cargar corpus del CST desde JSONL."""
     jsonl_path = Path("data/cst.jsonl")
     corpus = []
-    with open(jsonl_path, "r", encoding="utf-8") as f:
+    with open(jsonl_path, encoding="utf-8") as f:
         for line in f:
             data = json.loads(line)
             corpus.append(DocumentChunk(**data))
@@ -86,15 +87,13 @@ def initialize_rag_system():
     compiled_graph = rag_graph.build(llm=llm)
 
     # Crear embeddings para RAGAS
-    embeddings = JinaEmbeddings(
-        jina_api_key=api_keys.jina_api_key, model_name="jina-embeddings-v3"
-    )
+    embeddings = JinaEmbeddings(jina_api_key=api_keys.jina_api_key, model_name="jina-embeddings-v3")
 
     print("Sistema RAG inicializado\n")
     return compiled_graph, llm, embeddings
 
 
-def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]]:
+def run_rag_queries(compiled_graph, questions: list[str]) -> list[dict[str, Any]]:
     """
     Ejecutar queries en el sistema RAG y recolectar resultados.
 
@@ -135,20 +134,16 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
             documents = result.get("documents", [])
             contexts = [doc.chunk.texto for doc in documents[:8]]  # Top 8 contexts
 
-            results.append(
-                {"question": question, "answer": answer, "contexts": contexts}
-            )
+            results.append({"question": question, "answer": answer, "contexts": contexts})
 
         except Exception as e:
             print(f"  ERROR: {e}")
-            results.append(
-                {"question": question, "answer": f"Error: {str(e)}", "contexts": []}
-            )
+            results.append({"question": question, "answer": f"Error: {str(e)}", "contexts": []})
 
     return results
 
 
-def evaluate_with_ragas(results: List[Dict], ground_truths: List[str], llm, embeddings):
+def evaluate_with_ragas(results: list[dict], ground_truths: list[str], llm, embeddings):
     """
     Evaluar resultados usando RAGAS.
 
@@ -174,9 +169,7 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str], llm, embe
     dataset = HFDataset.from_dict(data)
 
     print("Ejecutando evaluacion RAGAS...")
-    print(
-        "   Metricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n"
-    )
+    print("   Metricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n")
 
     # Evaluar con RAGAS usando nuestro LLM de Gemini y embeddings de Jina
     evaluation_results = evaluate(

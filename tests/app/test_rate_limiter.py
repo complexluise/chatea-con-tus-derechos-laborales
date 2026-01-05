@@ -5,7 +5,6 @@ El rate limiter protege contra abuso cuando se usan API keys por defecto,
 limitando el número de consultas permitidas por sesión.
 """
 
-import pytest
 from app.rate_limiter import RateLimiter
 from core.models import ApiKeys
 

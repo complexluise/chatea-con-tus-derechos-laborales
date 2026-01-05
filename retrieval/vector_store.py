@@ -1,20 +1,20 @@
-import os
-from typing import List, Dict, Optional
 from pathlib import Path
+
 from langchain_community.embeddings import JinaEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import (
     Document as LCDocument,
 )  # Alias to avoid conflict with DocumentChunk
+
 from core.models import DocumentChunk, RetrievalHit
 
 
 class VectorRetriever:
     def __init__(
         self,
-        corpus: List[DocumentChunk],
+        corpus: list[DocumentChunk],
         jina_api_key: str,
-        faiss_index_path: Optional[Path] = None,
+        faiss_index_path: Path | None = None,
         model_name: str = "jina-embeddings-v3",
     ):
         self.corpus = corpus
@@ -22,11 +22,9 @@ class VectorRetriever:
         self.faiss_index_path = faiss_index_path
 
         # Ensure Jina embeddings v3 is used
-        self.embedding_model = JinaEmbeddings(
-            jina_api_key=self.jina_api_key, model_name=model_name
-        )
+        self.embedding_model = JinaEmbeddings(jina_api_key=self.jina_api_key, model_name=model_name)
 
-        self.faiss_index_file: Optional[Path] = None
+        self.faiss_index_file: Path | None = None
         if self.faiss_index_path:
             # Assuming faiss_index_path is a directory, construct the full path to the .faiss file
             self.faiss_index_file = self.faiss_index_path / "index.faiss"
@@ -65,7 +63,7 @@ class VectorRetriever:
                 print("FAISS index saved.")
             print("FAISS index built.")
 
-    def add_documents(self, documents_to_add: List[DocumentChunk]) -> None:
+    def add_documents(self, documents_to_add: list[DocumentChunk]) -> None:
         """
         Adds a list of DocumentChunk objects to the existing FAISS vector store.
         """
@@ -92,7 +90,7 @@ class VectorRetriever:
         self.vector_store.add_documents(lc_documents_to_add)
         print("Documents added.")
 
-    def search(self, query: str, k: int) -> List[RetrievalHit]:
+    def search(self, query: str, k: int) -> list[RetrievalHit]:
         docs_with_scores = self.vector_store.similarity_search_with_score(query, k=k)
 
         hits = []
@@ -110,9 +108,7 @@ class VectorRetriever:
                 },
             )
             hits.append(
-                RetrievalHit(
-                    chunk=chunk, score=float(score), rank=rank + 1, method="vector"
-                )
+                RetrievalHit(chunk=chunk, score=float(score), rank=rank + 1, method="vector")
             )
 
         return hits

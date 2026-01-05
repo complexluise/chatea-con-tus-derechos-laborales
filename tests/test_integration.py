@@ -2,24 +2,21 @@ import dotenv
 
 dotenv.load_dotenv()
 
-import pytest
 import os
 from pathlib import Path
+
+import pytest
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from core.models import (
     ApiKeys,
     RetrievalSettings,
-    DocumentChunk,
-    RetrievalHit,
-    Citation,
 )
 from data_pipeline.ingest_cst import load_cst_chunks
-from retrieval.bm25 import BM25Retriever
-from retrieval.vector_store import VectorRetriever
-from retrieval.fusion import HybridRetriever
 from graph.rag_graph import RagGraph
-from graph.state import RagState
+from retrieval.bm25 import BM25Retriever
+from retrieval.fusion import HybridRetriever
+from retrieval.vector_store import VectorRetriever
 
 # NOTE: For this test to run successfully, the following environment variables must be set:
 # - GOOGLE_API_KEY (for ChatGoogleGenerativeAI)
@@ -81,9 +78,7 @@ def hybrid_retriever(bm25_retriever, vector_retriever, cst_chunks):
 
 @pytest.fixture(scope="module")
 def llm(api_keys):
-    return ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash", google_api_key=api_keys.google_api_key
-    )
+    return ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=api_keys.google_api_key)
 
 
 @pytest.mark.skipif(
@@ -117,9 +112,7 @@ def test_end_to_end_rag_flow(hybrid_retriever, llm, retrieval_settings):
 
     # 4. Assertions
     assert final_state["question"] == question
-    assert (
-        final_state["normalized_question"] == question
-    )  # Expect simple normalization here
+    assert final_state["normalized_question"] == question  # Expect simple normalization here
     assert final_state["is_in_scope"] is True  # Should be in scope
     assert final_state["documents"] is not None
     assert len(final_state["documents"]) > 0

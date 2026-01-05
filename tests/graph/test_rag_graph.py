@@ -1,9 +1,10 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 from langchain_core.language_models.chat_models import BaseChatModel
+
+from core.models import DocumentChunk, RetrievalHit, RetrievalSettings
 from graph.rag_graph import RagGraph
-from core.models import RetrievalSettings, DocumentChunk, RetrievalHit, Citation
-from graph.state import RagState
 
 
 # Custom mock class to simulate LLM response with a direct content attribute
@@ -86,9 +87,7 @@ def test_rag_graph_execution_flow_sufficient_documents(mock_hybrid_retriever, mo
     )
 
     assert final_state["question"] == inputs["question"]
-    assert (
-        final_state["normalized_question"] == "¿Cuál es la indemnización por despido?"
-    )
+    assert final_state["normalized_question"] == "¿Cuál es la indemnización por despido?"
     assert len(final_state["documents"]) == 2
     assert final_state["documents"][0].chunk.id == "1"
 

@@ -1,8 +1,8 @@
 import pytest
-from typing import List, Dict, Any
-from graph.state import RagState
-from core.models import RetrievalHit, DocumentChunk, RetrievalSettings
+
+from core.models import DocumentChunk, RetrievalHit, RetrievalSettings
 from graph.nodes.sufficiency import sufficiency_checker
+from graph.state import RagState
 
 
 @pytest.fixture
@@ -12,7 +12,7 @@ def default_retrieval_settings():
 
 @pytest.fixture
 def create_rag_state():
-    def _create_rag_state(documents: List[RetrievalHit]) -> RagState:
+    def _create_rag_state(documents: list[RetrievalHit]) -> RagState:
         return RagState(
             question="test question",
             normalized_question="test question",
@@ -34,9 +34,7 @@ def mock_document_chunk():
     )
 
 
-def test_sufficiency_ok(
-    create_rag_state, mock_document_chunk, default_retrieval_settings
-):
+def test_sufficiency_ok(create_rag_state, mock_document_chunk, default_retrieval_settings):
     """
     Test case where there are enough documents, so sufficiency is OK.
     """

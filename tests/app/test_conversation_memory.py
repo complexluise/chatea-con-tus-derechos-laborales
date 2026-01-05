@@ -5,7 +5,6 @@ El sistema mantiene solo los últimos N turnos de conversación para
 optimizar el contexto del LLM y evitar tokens excesivos.
 """
 
-import pytest
 from app.conversation_memory import ConversationMemory
 
 

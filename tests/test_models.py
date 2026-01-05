@@ -1,11 +1,9 @@
-from pydantic import BaseModel
-import pytest
 from core.models import (
     ApiKeys,
-    RetrievalSettings,
+    Citation,
     DocumentChunk,
     RetrievalHit,
-    Citation,
+    RetrievalSettings,
     SufficiencyResult,
 )
 
@@ -89,9 +87,7 @@ def test_retrieval_hit():
 
 
 def test_citation():
-    citation = Citation(
-        chunk_id="CST-ART-64", articulo="64", quote="Contenido del articulo 64"
-    )
+    citation = Citation(chunk_id="CST-ART-64", articulo="64", quote="Contenido del articulo 64")
     assert citation.chunk_id == "CST-ART-64"
     assert citation.articulo == "64"
     assert citation.quote == "Contenido del articulo 64"

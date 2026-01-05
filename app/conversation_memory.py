@@ -6,7 +6,7 @@ N turnos de conversación, optimizando el contexto enviado al LLM y
 reduciendo el uso de tokens.
 """
 
-from typing import List, Dict, Literal
+from typing import Literal
 
 
 class ConversationMemory:
@@ -29,11 +29,9 @@ class ConversationMemory:
             max_turns: Número máximo de turnos a mantener (default: 3)
         """
         self.max_turns = max_turns
-        self.messages: List[Dict[str, str]] = []
+        self.messages: list[dict[str, str]] = []
 
-    def add_message(
-        self, role: Literal["system", "user", "assistant"], content: str
-    ) -> None:
+    def add_message(self, role: Literal["system", "user", "assistant"], content: str) -> None:
         """
         Agrega un mensaje a la memoria y aplica ventana deslizante.
 
@@ -72,7 +70,7 @@ class ConversationMemory:
         # Reconstruir lista: sistema primero, luego conversación
         self.messages = system_messages + conversation_messages
 
-    def get_messages(self) -> List[Dict[str, str]]:
+    def get_messages(self) -> list[dict[str, str]]:
         """
         Obtiene una copia de los mensajes actuales.
 

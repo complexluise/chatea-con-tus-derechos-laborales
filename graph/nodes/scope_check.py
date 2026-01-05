@@ -6,9 +6,10 @@ Código Sustantivo del Trabajo de Colombia. Filtra preguntas fuera de scope
 antes del retrieval, protegiendo contra uso inadecuado y costos innecesarios.
 """
 
-from graph.state import RagState
-from core.models import ApiKeys
 from langchain_google_genai import ChatGoogleGenerativeAI
+
+from core.models import ApiKeys
+from graph.state import RagState
 
 
 def get_llm(api_keys: ApiKeys = None) -> ChatGoogleGenerativeAI:
@@ -110,9 +111,7 @@ def check_scope(state: RagState) -> RagState:
 
     except Exception as e:
         # En caso de error, fail open para no bloquear usuarios legítimos
-        print(
-            f"Warning: Scope check failed with error: {e}. Allowing query (fail open)."
-        )
+        print(f"Warning: Scope check failed with error: {e}. Allowing query (fail open).")
         return {
             **state,
             "is_in_scope": True,

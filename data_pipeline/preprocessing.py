@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Optional, Tuple, List
-
+from dataclasses import dataclass
 
 # Artículo en una sola línea (solo heading)
 ARTICLE_HEADING_ONLY_RE = re.compile(
@@ -31,7 +29,7 @@ def _strip_leading_hashes(line: str) -> str:
     return re.sub(r"^\s*\#{1,6}\s+", "", line).strip()
 
 
-def _extract_bold_wrapped_heading(line_wo_hashes: str) -> Optional[Tuple[str, str]]:
+def _extract_bold_wrapped_heading(line_wo_hashes: str) -> tuple[str, str] | None:
     """
     Si la línea empieza con '**' y luego cierra '**', y tiene texto después:
       '**HEADING** resto' => devuelve (HEADING, resto)
@@ -54,7 +52,7 @@ def _remove_all_bold_markers(s: str) -> str:
     return s.replace("**", "")
 
 
-def parse_article_num(line: str) -> Optional[int]:
+def parse_article_num(line: str) -> int | None:
     """
     Detecta si una línea contiene un encabezado de ARTICULO (fuera de blockquote),
     devolviendo el número de artículo.
@@ -87,7 +85,7 @@ def parse_article_num(line: str) -> Optional[int]:
     return None
 
 
-def split_heading_body(line: str) -> Tuple[str, Optional[str]]:
+def split_heading_body(line: str) -> tuple[str, str | None]:
     """
     Devuelve (heading, body_si_inline).
 
@@ -155,16 +153,16 @@ def quote_line(line: str) -> str:
 
 @dataclass
 class PreprocessConfig:
-    ocultar_tokens: Tuple[str, ...] = ("[Ocultar", "[Mostrar")
+    ocultar_tokens: tuple[str, ...] = ("[Ocultar", "[Mostrar")
     quote_inside_ocultar: bool = True
 
 
 def preprocess_text(text: str, cfg: PreprocessConfig = PreprocessConfig()) -> str:
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    out: List[str] = []
+    out: list[str] = []
 
     in_aux = False
-    current_main_article: Optional[int] = None
+    current_main_article: int | None = None
 
     for line in lines:
         # No romper tablas markdown
@@ -180,11 +178,7 @@ def preprocess_text(text: str, cfg: PreprocessConfig = PreprocessConfig()) -> st
 
         if in_aux:
             num = parse_article_num(line)
-            if (
-                num is not None
-                and current_main_article is not None
-                and num > current_main_article
-            ):
+            if num is not None and current_main_article is not None and num > current_main_article:
                 # Fin del bloque auxiliar; reprocesar esta línea como flujo principal
                 in_aux = False
             else:

@@ -1,15 +1,17 @@
-from langgraph.graph import StateGraph, END, START
-from graph.state import RagState
-from graph.nodes.normalization import normalize_query
-from graph.nodes.scope_check import check_scope
-from graph.nodes.retrieval import retrieve_documents
-from graph.nodes.sufficiency import sufficiency_checker
-from graph.nodes.generate import generate_answer
-from graph.nodes.format_ui import format_for_ui
-from retrieval.fusion import HybridRetriever
-from core.models import RetrievalSettings, SufficiencyResult
-from langchain_core.language_models.chat_models import BaseChatModel
 from enum import Enum
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from langgraph.graph import END, StateGraph
+
+from core.models import RetrievalSettings
+from graph.nodes.format_ui import format_for_ui
+from graph.nodes.generate import generate_answer
+from graph.nodes.normalization import normalize_query
+from graph.nodes.retrieval import retrieve_documents
+from graph.nodes.scope_check import check_scope
+from graph.nodes.sufficiency import sufficiency_checker
+from graph.state import RagState
+from retrieval.fusion import HybridRetriever
 
 
 # Define the possible paths
