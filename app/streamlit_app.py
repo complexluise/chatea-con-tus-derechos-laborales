@@ -31,7 +31,14 @@ st.title("⚖️ Chatea con tus Derechos Laborales")
 st.caption("Consulta el Código Sustantivo del Trabajo de Colombia")
 
 # Disclaimer
-st.info("ℹ️ **Información general, no asesoría legal.** Esta aplicación proporciona información basada en el CST, pero no constituye asesoramiento jurídico profesional.")
+st.warning("""
+⚠️ **IMPORTANTE: Esta NO es asesoría legal profesional.**
+
+Esta aplicación es una herramienta educativa basada en el Código Sustantivo del Trabajo de Colombia.
+Las respuestas pueden contener errores y no sustituyen la consulta con un abogado laboralista.
+
+Para situaciones legales importantes, busca asesoría profesional. Ver más en [LEGAL.md](https://github.com/tu-usuario/chatea-con-tus-derechos-laborales/blob/main/LEGAL.md)
+""")
 
 
 # Initialize session state
