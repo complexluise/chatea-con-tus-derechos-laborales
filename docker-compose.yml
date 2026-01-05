@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      # Load from .env file
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - JINA_API_KEY=${JINA_API_KEY}
+      - COHERE_API_KEY=${COHERE_API_KEY:-}
+    env_file:
+      - .env
+    volumes:
+      # Mount data directory for development
+      - ./data:/app/data:ro
+      # Mount FAISS index (persistent across restarts)
+      - faiss_data:/app/faiss_index
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - app-network
+
+volumes:
+  faiss_data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
