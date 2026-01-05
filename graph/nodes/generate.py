@@ -5,6 +5,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 
 from core.models import Citation, RetrievalHit
+from graph.context_suggestions import get_suggestions
 from graph.prompts import HUMAN_PROMPT_TEMPLATE, SYSTEM_PROMPT_TEMPLATE
 from graph.state import RagState
 
@@ -49,9 +50,35 @@ def _parse_citations(response_content: str, documents: list[RetrievalHit]) -> li
     return citations
 
 
+def _extract_sections(response_text: str) -> tuple[str, str]:
+    """
+    Extracts the short answer and detailed explanation sections from the LLM response.
+
+    Returns:
+        tuple[str, str]: (short_answer, detailed_explanation)
+    """
+    # Try to split by the section headers
+    short_pattern = r"###\s*RESPUESTA CORTA\s*\n(.*?)\n###\s*EXPLICACIÓN DETALLADA"
+    detailed_pattern = r"###\s*EXPLICACIÓN DETALLADA\s*\n(.*)"
+
+    short_match = re.search(short_pattern, response_text, re.DOTALL | re.IGNORECASE)
+    detailed_match = re.search(detailed_pattern, response_text, re.DOTALL | re.IGNORECASE)
+
+    if short_match and detailed_match:
+        short_answer = short_match.group(1).strip()
+        detailed_explanation = detailed_match.group(1).strip()
+    else:
+        # Fallback: if sections not found, use the full response as short answer
+        short_answer = response_text
+        detailed_explanation = ""
+
+    return short_answer, detailed_explanation
+
+
 def generate_answer(state: RagState, llm: BaseChatModel) -> RagState:
     """
     Generates an answer using the LLM based on the retrieved documents.
+    Extracts both short answer and detailed explanation sections.
     """
     print("--- generating answer ---")
     question = state["normalized_question"]
@@ -86,11 +113,20 @@ def generate_answer(state: RagState, llm: BaseChatModel) -> RagState:
     else:
         response_text = str(response.content)
 
-    # Parse citations from the response
+    # Extract sections
+    short_answer, detailed_explanation = _extract_sections(response_text)
+
+    # Parse citations from the full response
     citations = _parse_citations(response_text, documents)
+
+    # Get context suggestions based on the question
+    context_suggestions = get_suggestions(question)
 
     return {
         **state,
-        "answer": response.content,
+        "answer": response_text,
+        "short_answer": short_answer,
+        "detailed_explanation": detailed_explanation,
+        "context_suggestions": context_suggestions,
         "citations": citations,
     }
