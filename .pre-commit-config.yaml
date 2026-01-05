@@ -1,0 +1,66 @@
+# Pre-commit hooks for code quality
+# Install: uv pip install pre-commit && pre-commit install
+
+repos:
+  # Ruff - Fast Python linter and formatter
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      # Linting
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      # Formatting
+      - id: ruff-format
+
+  # Mypy - Type checking
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.13.0
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - pydantic>=2.12.5
+          - types-requests
+        args: [--ignore-missing-imports]
+        exclude: ^tests/
+
+  # General hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # File checks
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-toml
+      - id: check-yaml
+        exclude: ^\.github/workflows/  # GitHub Actions syntax is special
+      - id: check-json
+      - id: end-of-file-fixer
+        exclude: ^faiss_index/
+      - id: trailing-whitespace
+        exclude: ^faiss_index/
+      - id: mixed-line-ending
+
+  # Security checks
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: |
+          (?x)^(
+              \.env\.example|
+              tests/.*|
+              \.secrets\.baseline
+          )$
+
+# Global settings
+ci:
+  autofix_commit_msg: |
+    style: auto fixes from pre-commit hooks
+
+    🤖 Generated with pre-commit
+  autofix_prs: true
+  autoupdate_commit_msg: 'chore: update pre-commit hooks'
