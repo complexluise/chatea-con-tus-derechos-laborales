@@ -27,19 +27,22 @@ source .venv/bin/activate  # Linux/Mac
 ### Running Tests
 ```bash
 # Run all tests
-pytest
+uv run pytest
 
 # Run specific test file
-pytest tests/test_integration.py
-
-# Run tests matching a pattern
-pytest -k "test_bm25"
+uv run pytest tests/test_integration.py
 
 # Run with verbose output
-pytest -v
+uv run pytest -v
+```
 
-# Run tests in a specific directory
-pytest tests/retrieval/
+### Code Quality
+```bash
+# Run pre-commit hooks on specific file before committing
+uv run pre-commit run <file>
+
+# Run all pre-commit hooks
+uv run pre-commit run --all-files
 ```
 
 ### Data Pipeline
@@ -83,11 +86,13 @@ Three-tier retrieval strategy:
 **3. LangGraph Orchestration (`graph/`)**
 State-driven workflow with conditional edges:
 - `RagState` - Shared state across all nodes
-- **Flow:** normalize → retrieve → check_sufficiency → [generate | end]
+- **Flow:** normalize → scope_check → retrieve → rerank → sufficiency_check → [generate | end]
 - **Sufficiency Gate:** Blocks generation if evidence is insufficient
 - Nodes in `graph/nodes/`:
   - `normalization.py` - Query cleaning and standardization
+  - `scope_check.py` - Validates question is CST-related
   - `retrieval.py` - Calls hybrid retriever
+  - `rerank.py` - Optional Cohere reranking (uses `rerank-multilingual-v3.0`)
   - `sufficiency.py` - Evaluates evidence quality
   - `generate.py` - LLM generation with grounding prompts
 
@@ -203,18 +208,4 @@ If all tests pass but integration fails with "insufficient documents", check:
 - `PLAN.md` - Implementation plan with TDD sprints (current phase tracking)
 - `pyproject.toml` - Dependencies managed via uv
 
-## Current Implementation Status
-
-**Completed (Fase 2.6):**
-- Core data models with validation
-- Hybrid retrieval (BM25 + Vector + Fusion)
-- FAISS index persistence
-- LangGraph orchestration with sufficiency gate
-- Answer generation with citation extraction
-- End-to-end integration tests with real LLM
-
-**Next (Fase 3):**
-- Streamlit UI implementation
-- User-facing API key input
-- Response formatting and source display
-- Configuration controls (alpha, k_final, strict_mode)
+# Memory hints
