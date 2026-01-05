@@ -33,14 +33,16 @@ st.title("⚖️ Chatea con tus Derechos Laborales")
 st.caption("Consulta el Código Sustantivo del Trabajo de Colombia")
 
 # Disclaimer
-st.warning("""
+st.warning(
+    """
 ⚠️ **IMPORTANTE: Esta NO es asesoría legal profesional.**
 
 Esta aplicación es una herramienta educativa basada en el Código Sustantivo del Trabajo de Colombia.
 Las respuestas pueden contener errores y no sustituyen la consulta con un abogado laboralista.
 
 Para situaciones legales importantes, busca asesoría profesional. Ver más en [LEGAL.md](https://github.com/tu-usuario/chatea-con-tus-derechos-laborales/blob/main/LEGAL.md)
-""")
+"""
+)
 
 
 # Initialize session state
@@ -62,7 +64,7 @@ if "conversation_memory" not in st.session_state:
     st.session_state.conversation_memory.add_message(
         "system",
         "Eres un asistente experto en el Código Sustantivo del Trabajo de Colombia. "
-        "Responde basándote únicamente en la evidencia provista. Cita siempre los artículos relevantes."
+        "Responde basándote únicamente en la evidencia provista. Cita siempre los artículos relevantes.",
     )
 
 
@@ -86,27 +88,31 @@ with st.sidebar:
         "Google API Key (Gemini)",
         value=default_google_key,
         type="password",
-        help="Requerida para generar respuestas"
+        help="Requerida para generar respuestas",
     )
 
     jina_api_key = st.text_input(
         "Jina API Key",
         value=default_jina_key,
         type="password",
-        help="Requerida para búsqueda semántica"
+        help="Requerida para búsqueda semántica",
     )
 
     cohere_api_key = st.text_input(
         "Cohere API Key (Opcional)",
         value=default_cohere_key,
         type="password",
-        help="Opcional: para reranking de resultados"
+        help="Opcional: para reranking de resultados",
     )
 
     # Show API key status
-    st.caption(f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}")
+    st.caption(
+        f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}"
+    )
     st.caption(f"✅ Jina Key: {'Configurada' if jina_api_key else '❌ No configurada'}")
-    st.caption(f"✅ Cohere Key: {'Configurada' if cohere_api_key else '❌ No configurada (opcional)'}")
+    st.caption(
+        f"✅ Cohere Key: {'Configurada' if cohere_api_key else '❌ No configurada (opcional)'}"
+    )
 
     st.divider()
 
@@ -119,7 +125,7 @@ with st.sidebar:
         max_value=1.0,
         value=0.6,
         step=0.1,
-        help="0 = Solo BM25 (lexical), 1 = Solo Vector (semántico)"
+        help="0 = Solo BM25 (lexical), 1 = Solo Vector (semántico)",
     )
 
     k_final = st.slider(
@@ -128,20 +134,18 @@ with st.sidebar:
         max_value=15,
         value=8,
         step=1,
-        help="Número de documentos a usar como contexto"
+        help="Número de documentos a usar como contexto",
     )
 
     use_rerank = st.checkbox(
         "Usar Reranking (Cohere)",
         value=False,
         help="Requiere Cohere API Key",
-        disabled=not cohere_api_key
+        disabled=not cohere_api_key,
     )
 
     strict_mode = st.checkbox(
-        "Modo Estricto",
-        value=False,
-        help="No responder sin evidencia suficiente"
+        "Modo Estricto", value=False, help="No responder sin evidencia suficiente"
     )
 
     st.divider()
@@ -159,7 +163,9 @@ def load_corpus() -> List[DocumentChunk]:
     jsonl_path = Path("data/cst.jsonl")
 
     if not jsonl_path.exists():
-        st.error(f"❌ No se encontró el archivo {jsonl_path}. Por favor ejecuta el pipeline de datos primero.")
+        st.error(
+            f"❌ No se encontró el archivo {jsonl_path}. Por favor ejecuta el pipeline de datos primero."
+        )
         st.stop()
 
     corpus = []
@@ -186,20 +192,20 @@ def initialize_rag_system(jina_api_key: str, google_api_key: str) -> Optional[Ra
             vector_retriever = VectorRetriever(
                 corpus=corpus,
                 jina_api_key=jina_api_key,
-                faiss_index_path=faiss_index_path
+                faiss_index_path=faiss_index_path,
             )
 
             hybrid_retriever = HybridRetriever(
                 vector_retriever=vector_retriever,
                 bm25_retriever=bm25_retriever,
-                corpus=corpus
+                corpus=corpus,
             )
 
             # Initialize LLM
             llm = ChatGoogleGenerativeAI(
                 model="gemini-2.0-flash-exp",
                 google_api_key=google_api_key,
-                temperature=0.0
+                temperature=0.0,
             )
 
             # Build RAG graph
@@ -257,10 +263,12 @@ for message in st.session_state.messages:
             with st.expander("📚 Ver Fuentes Citadas"):
                 for doc in message["sources"]:
                     st.markdown(f"**Artículo {doc['articulo']}**")
-                    if 'quote' in doc:
+                    if "quote" in doc:
                         st.caption(f"*{doc['quote']}*")
-                    with st.expander(f"Ver texto completo del Artículo {doc['articulo']}"):
-                        st.text(doc['texto'])
+                    with st.expander(
+                        f"Ver texto completo del Artículo {doc['articulo']}"
+                    ):
+                        st.text(doc["texto"])
                     st.divider()
 
 
@@ -268,14 +276,16 @@ for message in st.session_state.messages:
 if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
     # Check if API keys are provided
     if not google_api_key or not jina_api_key:
-        st.error("❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)")
+        st.error(
+            "❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)"
+        )
         st.stop()
 
     # Create API keys object for rate limiting check
     api_keys = ApiKeys(
         google_api_key=google_api_key if google_api_key else None,
         jina_api_key=jina_api_key if jina_api_key else None,
-        cohere_api_key=cohere_api_key if cohere_api_key else None
+        cohere_api_key=cohere_api_key if cohere_api_key else None,
     )
 
     # Check rate limit BEFORE processing query
@@ -318,7 +328,7 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                     alpha=alpha,
                     k_final=k_final,
                     use_rerank=use_rerank and bool(cohere_api_key),
-                    strict_mode=strict_mode
+                    strict_mode=strict_mode,
                 )
 
                 # Run the graph
@@ -331,7 +341,7 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                     "sufficiency_result": None,
                     "answer": None,
                     "citations": None,
-                    "ui_payload": None
+                    "ui_payload": None,
                 }
 
                 result = st.session_state.rag_graph.invoke(initial_state)
@@ -356,7 +366,9 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                                 doc = doc_hit.chunk
                                 st.markdown(f"**Artículo {citation.articulo}**")
                                 st.caption(f"*{citation.quote}*")
-                                with st.expander(f"Ver texto completo del Artículo {citation.articulo}"):
+                                with st.expander(
+                                    f"Ver texto completo del Artículo {citation.articulo}"
+                                ):
                                     st.text(doc.texto)
                                 st.divider()
 
@@ -368,19 +380,24 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                         doc_hit = doc_map.get(citation.chunk_id)
                         if doc_hit:
                             doc = doc_hit.chunk
-                            sources_data.append({
-                                "articulo": doc.articulo,
-                                "texto": doc.texto,
-                                "quote": citation.quote
-                            })
+                            sources_data.append(
+                                {
+                                    "articulo": doc.articulo,
+                                    "texto": doc.texto,
+                                    "quote": citation.quote,
+                                }
+                            )
 
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": answer_text,
-                    "sources": sources_data
-                })
+                st.session_state.messages.append(
+                    {
+                        "role": "assistant",
+                        "content": answer_text,
+                        "sources": sources_data,
+                    }
+                )
 
             except Exception as e:
                 st.error(f"❌ Error al procesar la pregunta: {str(e)}")
                 import traceback
+
                 st.code(traceback.format_exc())

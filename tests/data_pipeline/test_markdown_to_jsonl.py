@@ -3,6 +3,7 @@ import pytest
 from pathlib import Path
 from data_pipeline.markdown_to_jsonl import markdown_to_jsonl
 
+
 def test_markdown_to_jsonl(tmp_path):
     # Create a sample markdown file for the test
     markdown_content = """
@@ -28,7 +29,7 @@ def test_markdown_to_jsonl(tmp_path):
     md_file.write_text(markdown_content, encoding="utf-8")
 
     jsonl_file = tmp_path / "cst.jsonl"
-    
+
     # This will fail until markdown_to_jsonl is implemented
     markdown_to_jsonl(md_file, jsonl_file)
 
@@ -36,8 +37,8 @@ def test_markdown_to_jsonl(tmp_path):
 
     with open(jsonl_file, "r", encoding="utf-8") as f:
         lines = f.readlines()
-    
-    assert len(lines) == 3 # Expecting 3 articles
+
+    assert len(lines) == 3  # Expecting 3 articles
 
     # Validate the content of each JSON object
     data1 = json.loads(lines[0])
@@ -48,9 +49,8 @@ def test_markdown_to_jsonl(tmp_path):
     data2 = json.loads(lines[1])
     assert data2["articulo"] == "2"
     assert data2["texto"].startswith("El presente Código rige")
-    
+
     data3 = json.loads(lines[2])
     assert data3["articulo"] == "22"
     assert data3["texto"].startswith("1. Contrato de trabajo")
     assert data3["estructura"]["TITULO I."] == "CONTRATO INDIVIDUAL DE TRABAJO."
-

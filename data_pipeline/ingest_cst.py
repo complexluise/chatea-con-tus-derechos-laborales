@@ -5,6 +5,7 @@ import json
 from core.models import DocumentChunk
 from data_pipeline.markdown_to_jsonl import markdown_to_jsonl
 
+
 def load_cst_chunks(jsonl_path: Path) -> List[DocumentChunk]:
     """
     Loads DocumentChunk objects from a JSONL file.
@@ -22,6 +23,7 @@ def load_cst_chunks(jsonl_path: Path) -> List[DocumentChunk]:
             chunks.append(DocumentChunk.model_validate(data))
     return chunks
 
+
 def run_ingestion_pipeline(md_path: Path, jsonl_path: Path) -> List[DocumentChunk]:
     """
     Orchestrates the full data ingestion pipeline:
@@ -35,8 +37,9 @@ def run_ingestion_pipeline(md_path: Path, jsonl_path: Path) -> List[DocumentChun
     print(f"Loading chunks from {jsonl_path}...")
     chunks = load_cst_chunks(jsonl_path)
     print(f"Loaded {len(chunks)} chunks.")
-    
+
     return chunks
+
 
 def main():
     """
@@ -60,6 +63,7 @@ def main():
     args = parser.parse_args()
 
     run_ingestion_pipeline(md_path=args.md_path, jsonl_path=args.jsonl_path)
+
 
 if __name__ == "__main__":
     main()

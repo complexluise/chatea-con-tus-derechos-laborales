@@ -2,8 +2,11 @@ from typing import Optional, Dict, Any, List, Literal
 from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class ApiKeys(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra='ignore') # Allow extra fields in .env
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore"
+    )  # Allow extra fields in .env
 
     google_api_key: Optional[str] = None
     jina_api_key: Optional[str] = None
@@ -16,6 +19,7 @@ class ApiKeys(BaseSettings):
             return None
         return v
 
+
 class RetrievalSettings(BaseModel):
     alpha: float = 0.6
     k_vector: int = 20
@@ -27,6 +31,7 @@ class RetrievalSettings(BaseModel):
     use_rerank: bool = True
     min_docs: int = 2
 
+
 class DocumentChunk(BaseModel):
     id: str
     norma: str
@@ -35,11 +40,13 @@ class DocumentChunk(BaseModel):
     texto: str
     source: Dict[str, str]
 
+
 class RetrievalHit(BaseModel):
     chunk: DocumentChunk
     score: float
     rank: int
     method: Literal["vector", "bm25", "fused", "reranked"]
+
 
 class Citation(BaseModel):
     chunk_id: str
@@ -47,10 +54,12 @@ class Citation(BaseModel):
     quote: str
     source_url: Optional[str] = None
 
+
 class SufficiencyResult(BaseModel):
     ok: bool
     reason: str
     signals: Dict[str, Any]
+
 
 class UiPayload(BaseModel):
     answer_markdown: str

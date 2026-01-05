@@ -5,10 +5,12 @@ from graph.rag_graph import RagGraph
 from core.models import RetrievalSettings, DocumentChunk, RetrievalHit, Citation
 from graph.state import RagState
 
+
 # Custom mock class to simulate LLM response with a direct content attribute
 class MockLLMResponse:
     def __init__(self, content: str):
         self.content = content
+
 
 @pytest.fixture
 def mock_llm():
@@ -21,17 +23,37 @@ def mock_llm():
     )
     return llm
 
+
 # Mock data for testing
 mock_retriever_hits = [
     RetrievalHit(
-        chunk=DocumentChunk(id="1", norma="CST", articulo="64", estructura={}, texto="doc1 content", source={"type": "test", "path": "test_path", "filename": "test_file.md"}),
-        score=0.9, rank=1, method="fused"
+        chunk=DocumentChunk(
+            id="1",
+            norma="CST",
+            articulo="64",
+            estructura={},
+            texto="doc1 content",
+            source={"type": "test", "path": "test_path", "filename": "test_file.md"},
+        ),
+        score=0.9,
+        rank=1,
+        method="fused",
     ),
     RetrievalHit(
-        chunk=DocumentChunk(id="2", norma="CST", articulo="47", estructura={}, texto="doc2 content", source={"type": "test", "path": "test_path", "filename": "test_file.md"}),
-        score=0.8, rank=2, method="fused"
-    )
+        chunk=DocumentChunk(
+            id="2",
+            norma="CST",
+            articulo="47",
+            estructura={},
+            texto="doc2 content",
+            source={"type": "test", "path": "test_path", "filename": "test_file.md"},
+        ),
+        score=0.8,
+        rank=2,
+        method="fused",
+    ),
 ]
+
 
 @pytest.fixture
 def mock_hybrid_retriever():
@@ -39,6 +61,7 @@ def mock_hybrid_retriever():
     # Ensure retrieve returns a mutable list copy for tests that modify it
     retriever.retrieve.return_value = list(mock_retriever_hits)
     return retriever
+
 
 def test_rag_graph_execution_flow_sufficient_documents(mock_hybrid_retriever, mock_llm):
     """
@@ -49,24 +72,26 @@ def test_rag_graph_execution_flow_sufficient_documents(mock_hybrid_retriever, mo
     # 1. Setup
     graph_builder = RagGraph(retriever=mock_hybrid_retriever)
     app = graph_builder.build(llm=mock_llm)
-    
+
     # 2. Input
     inputs = {"question": "   ¿Cuál es la indemnización por despido?   "}
-    
+
     # 3. Execution
     final_state = app.invoke(inputs)
-    
+
     # 4. Assertions
     mock_hybrid_retriever.retrieve.assert_called_once_with(
         "¿Cuál es la indemnización por despido?",
-        RetrievalSettings() # Default settings
+        RetrievalSettings(),  # Default settings
     )
-    
+
     assert final_state["question"] == inputs["question"]
-    assert final_state["normalized_question"] == "¿Cuál es la indemnización por despido?"
+    assert (
+        final_state["normalized_question"] == "¿Cuál es la indemnización por despido?"
+    )
     assert len(final_state["documents"]) == 2
     assert final_state["documents"][0].chunk.id == "1"
-    
+
     # Assert sufficiency check result (it's a SufficiencyResult Pydantic object)
     assert final_state["sufficiency_result"].ok is True
 
@@ -80,6 +105,7 @@ def test_rag_graph_execution_flow_sufficient_documents(mock_hybrid_retriever, mo
     assert "64" in citation_articles
     assert "47" in citation_articles
 
+
 def test_rag_graph_insufficient_documents(mock_hybrid_retriever, mock_llm):
     """
     Tests the execution flow when documents are insufficient.
@@ -89,24 +115,37 @@ def test_rag_graph_insufficient_documents(mock_hybrid_retriever, mock_llm):
     # Configure the retriever to return fewer documents than min_docs (default is 2)
     mock_hybrid_retriever.retrieve.return_value = [
         RetrievalHit(
-            chunk=DocumentChunk(id="3", norma="CST", articulo="100", estructura={}, texto="single doc", source={"type": "test", "path": "test_path", "filename": "test_file.md"}),
-            score=0.7, rank=1, method="fused"
+            chunk=DocumentChunk(
+                id="3",
+                norma="CST",
+                articulo="100",
+                estructura={},
+                texto="single doc",
+                source={
+                    "type": "test",
+                    "path": "test_path",
+                    "filename": "test_file.md",
+                },
+            ),
+            score=0.7,
+            rank=1,
+            method="fused",
         )
     ]
     graph_builder = RagGraph(retriever=mock_hybrid_retriever)
     app = graph_builder.build(llm=mock_llm)
-    
+
     # 2. Input
     inputs = {"question": "¿Pregunta con pocos documentos?"}
-    
+
     # 3. Execution
     final_state = app.invoke(inputs)
-    
+
     # 4. Assertions
     assert final_state["question"] == inputs["question"]
     assert final_state["normalized_question"] == "¿Pregunta con pocos documentos?"
     assert len(final_state["documents"]) == 1
-    
+
     # Assert sufficiency check result (it's a SufficiencyResult Pydantic object)
     assert final_state["sufficiency_result"].ok is False
 

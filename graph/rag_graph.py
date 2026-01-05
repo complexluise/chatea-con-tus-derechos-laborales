@@ -11,6 +11,7 @@ from core.models import RetrievalSettings, SufficiencyResult
 from langchain_core.language_models.chat_models import BaseChatModel
 from enum import Enum
 
+
 # Define the possible paths
 class RagGraphDecision(Enum):
     IN_SCOPE = "in_scope"
@@ -39,6 +40,7 @@ def route_sufficiency(state: RagState) -> str:
     else:
         return RagGraphDecision.INSUFFICIENT_DOCUMENTS.value
 
+
 class RagGraph:
     def __init__(self, retriever: HybridRetriever):
         self.retriever = retriever
@@ -49,8 +51,14 @@ class RagGraph:
         # Add nodes
         workflow.add_node("normalize_query", normalize_query)
         workflow.add_node("check_scope", check_scope)
-        workflow.add_node("retrieve_documents", lambda state: retrieve_documents(state, self.retriever))
-        workflow.add_node("check_sufficiency", lambda state: sufficiency_checker(state, RetrievalSettings()))
+        workflow.add_node(
+            "retrieve_documents",
+            lambda state: retrieve_documents(state, self.retriever),
+        )
+        workflow.add_node(
+            "check_sufficiency",
+            lambda state: sufficiency_checker(state, RetrievalSettings()),
+        )
         workflow.add_node("generate_answer", lambda state: generate_answer(state, llm))
         workflow.add_node("format_ui", format_for_ui)
 
@@ -65,7 +73,7 @@ class RagGraph:
             {
                 RagGraphDecision.IN_SCOPE.value: "retrieve_documents",
                 RagGraphDecision.OUT_OF_SCOPE.value: "format_ui",  # Skip retrieval if out of scope
-            }
+            },
         )
 
         workflow.add_edge("retrieve_documents", "check_sufficiency")
@@ -77,7 +85,7 @@ class RagGraph:
             {
                 RagGraphDecision.SUFFICIENT_DOCUMENTS.value: "generate_answer",
                 RagGraphDecision.INSUFFICIENT_DOCUMENTS.value: "format_ui",  # Format even if insufficient
-            }
+            },
         )
         workflow.add_edge("generate_answer", "format_ui")  # Format after generation
         workflow.add_edge("format_ui", END)  # End after formatting

@@ -110,7 +110,9 @@ def check_scope(state: RagState) -> RagState:
 
     except Exception as e:
         # En caso de error, fail open para no bloquear usuarios legítimos
-        print(f"Warning: Scope check failed with error: {e}. Allowing query (fail open).")
+        print(
+            f"Warning: Scope check failed with error: {e}. Allowing query (fail open)."
+        )
         return {
             **state,
             "is_in_scope": True,

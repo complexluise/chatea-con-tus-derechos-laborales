@@ -2,14 +2,33 @@ import pytest
 from core.models import DocumentChunk, RetrievalHit
 from retrieval.bm25 import BM25Retriever
 
+
 def test_bm25_retriever_search():
     # Sample DocumentChunks for testing
     chunk1 = DocumentChunk(
-        id="CST-ART-1", norma="CST", articulo="1", estructura={}, texto="Objeto del Código. El presente Código regula las relaciones de derecho individual del Trabajo de carácter particular y las de derecho colectivo del Trabajo, oficiales y particulares.", source={})
+        id="CST-ART-1",
+        norma="CST",
+        articulo="1",
+        estructura={},
+        texto="Objeto del Código. El presente Código regula las relaciones de derecho individual del Trabajo de carácter particular y las de derecho colectivo del Trabajo, oficiales y particulares.",
+        source={},
+    )
     chunk2 = DocumentChunk(
-        id="CST-ART-2", norma="CST", articulo="2", estructura={}, texto="Aplicación territorial. El presente Código rige en todo el territorio de la República de Colombia, para todos sus habitantes, sin consideración a su nacionalidad.", source={})
+        id="CST-ART-2",
+        norma="CST",
+        articulo="2",
+        estructura={},
+        texto="Aplicación territorial. El presente Código rige en todo el territorio de la República de Colombia, para todos sus habitantes, sin consideración a su nacionalidad.",
+        source={},
+    )
     chunk3 = DocumentChunk(
-        id="CST-ART-3", norma="CST", articulo="3", estructura={}, texto="Orden público. Las disposiciones de este Código son de orden público, y en consecuencia, los derechos y obligaciones que él consagra producen efecto general inmediato.", source={})
+        id="CST-ART-3",
+        norma="CST",
+        articulo="3",
+        estructura={},
+        texto="Orden público. Las disposiciones de este Código son de orden público, y en consecuencia, los derechos y obligaciones que él consagra producen efecto general inmediato.",
+        source={},
+    )
 
     corpus = [chunk1, chunk2, chunk3]
     retriever = BM25Retriever(corpus=corpus)

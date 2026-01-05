@@ -1,4 +1,4 @@
-#%% Imports
+# %% Imports
 import os
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from retrieval.fusion import HybridRetriever
 from graph.rag_graph import RagGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-#%% Configuration and Initialization
+# %% Configuration and Initialization
 
 # --- API Keys ---
 # Load API keys from environment variables or .env file
@@ -19,15 +19,19 @@ api_keys = ApiKeys()
 
 # Ensure necessary API keys are available
 if not api_keys.google_api_key:
-    raise ValueError("GOOGLE_API_KEY not found. Please set it in your environment or a .env file.")
+    raise ValueError(
+        "GOOGLE_API_KEY not found. Please set it in your environment or a .env file."
+    )
 if not api_keys.jina_api_key:
-    raise ValueError("JINA_API_KEY not found. Please set it in your environment or a .env file.")
+    raise ValueError(
+        "JINA_API_KEY not found. Please set it in your environment or a .env file."
+    )
 
 # --- Paths ---
 PROJECT_ROOT = Path(__file__).parent
 DATA_DIR = PROJECT_ROOT / "data"
 CST_JSONL_PATH = DATA_DIR / "cst.jsonl"
-FAISS_INDEX_PATH = PROJECT_ROOT / "faiss_index" # Directory to save/load FAISS index
+FAISS_INDEX_PATH = PROJECT_ROOT / "faiss_index"  # Directory to save/load FAISS index
 
 # Create FAISS index directory if it doesn't exist
 FAISS_INDEX_PATH.mkdir(parents=True, exist_ok=True)
@@ -37,7 +41,9 @@ FAISS_INDEX_PATH.mkdir(parents=True, exist_ok=True)
 # and data_pipeline/ingest_cst.py (which validates the data)
 corpus: List[DocumentChunk] = []
 if not CST_JSONL_PATH.exists():
-    raise FileNotFoundError(f"Corpus file not found at {CST_JSONL_PATH}. Please run the data pipeline.")
+    raise FileNotFoundError(
+        f"Corpus file not found at {CST_JSONL_PATH}. Please run the data pipeline."
+    )
 
 with open(CST_JSONL_PATH, "r", encoding="utf-8") as f:
     for line in f:
@@ -54,9 +60,7 @@ bm25_retriever = BM25Retriever(corpus=corpus)
 print("BM25Retriever initialized.")
 
 vector_retriever = VectorRetriever(
-    corpus=corpus,
-    jina_api_key=api_keys.jina_api_key,
-    faiss_index_path=FAISS_INDEX_PATH
+    corpus=corpus, jina_api_key=api_keys.jina_api_key, faiss_index_path=FAISS_INDEX_PATH
 )
 print("VectorRetriever initialized (FAISS index loaded or built).")
 
@@ -64,12 +68,14 @@ hybrid_retriever = HybridRetriever(
     bm25_retriever=bm25_retriever,
     vector_retriever=vector_retriever,
     corpus=corpus,
-    #settings=RetrievalSettings() # Use default settings
+    # settings=RetrievalSettings() # Use default settings
 )
 print("HybridRetriever initialized.")
 
 # --- Initialize LLM ---
-llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=api_keys.google_api_key)
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3-flash-preview", google_api_key=api_keys.google_api_key
+)
 print("LLM (Gemini-Pro) initialized.")
 
 # --- Build RagGraph ---
@@ -80,9 +86,9 @@ compiled_graph = rag_graph.build(llm=llm)
 print("LangGraph compiled.")
 
 # Show the agent
-#from IPython.display import Image, display
-#display(Image(compiled_graph.get_graph(xray=True).draw_mermaid_png()))
-#%% Test Workflow
+# from IPython.display import Image, display
+# display(Image(compiled_graph.get_graph(xray=True).draw_mermaid_png()))
+# %% Test Workflow
 
 # --- Sample Query ---
 query = "¿Cuáles son las obligaciones del empleador?"
@@ -106,12 +112,16 @@ print("\n--- Generated Response ---")
 if final_state.get("answer"):
     print(f"Answer: {final_state['answer'][0]['text']}")
 else:
-    print("No answer generated. Sufficiency check might have failed or an error occurred.")
+    print(
+        "No answer generated. Sufficiency check might have failed or an error occurred."
+    )
 
 if final_state.get("citations"):
     print("\n--- Citations ---")
-    for citation in final_state['citations']:
+    for citation in final_state["citations"]:
         # Citations are Citation objects, access attributes directly
-        print(f"- Artículo {citation.articulo} (ID: {citation.chunk_id}): {citation.quote}")
+        print(
+            f"- Artículo {citation.articulo} (ID: {citation.chunk_id}): {citation.quote}"
+        )
 else:
     print("No citations provided.")

@@ -1,6 +1,7 @@
 from typing import List, TypedDict, Optional, Dict, Any
 from core.models import RetrievalHit, Citation, SufficiencyResult, UiPayload
 
+
 class RagState(TypedDict):
     """
     Represents the state of the RAG graph.
@@ -16,6 +17,7 @@ class RagState(TypedDict):
         citations: Optional: A list of Citation objects extracted from the answer.
         ui_payload: Optional: The formatted payload for UI display (UiPayload).
     """
+
     question: str
     normalized_question: str
     is_in_scope: bool
@@ -25,4 +27,3 @@ class RagState(TypedDict):
     answer: Optional[str]
     citations: Optional[List[Citation]]
     ui_payload: Optional[UiPayload]
-

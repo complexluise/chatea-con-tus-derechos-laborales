@@ -31,7 +31,9 @@ class ConversationMemory:
         self.max_turns = max_turns
         self.messages: List[Dict[str, str]] = []
 
-    def add_message(self, role: Literal["system", "user", "assistant"], content: str) -> None:
+    def add_message(
+        self, role: Literal["system", "user", "assistant"], content: str
+    ) -> None:
         """
         Agrega un mensaje a la memoria y aplica ventana deslizante.
 

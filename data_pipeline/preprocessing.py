@@ -8,14 +8,14 @@ from typing import Optional, Tuple, List
 # Artículo en una sola línea (solo heading)
 ARTICLE_HEADING_ONLY_RE = re.compile(
     r"""^\s*(\#{1,6}\s+)?(\*\*)?\s*(art[ií]culo)\s+(\d+)\s*((?:o\.|o|°|\.)\s*)?\.\s*(.+?)\s*(\*\*)?\s*$""",
-    re.IGNORECASE
+    re.IGNORECASE,
 )
 
 # Artículo con cuerpo inline:
 # "ARTICULO 5o. DEFINICION .... El trabajo que regula ..."
 ARTICLE_INLINE_RE = re.compile(
     r"""^\s*(\#{1,6}\s+)?(\*\*)?\s*(art[ií]culo)\s+(\d+)\s*((?:o\.|o|°|\.)\s*)?\.\s+(.+?)\.\s+(.+?)\s*$""",
-    re.IGNORECASE
+    re.IGNORECASE,
 )
 
 
@@ -135,9 +135,11 @@ def normalize_h2(heading: str) -> str:
     h = _remove_all_bold_markers(_strip_leading_hashes(heading)).strip()
     return f"## {h}"
 
+
 def normalize_h3(line: str) -> str:
     s = _remove_all_bold_markers(_strip_leading_hashes(line)).strip()
     return f"### {s}"
+
 
 def quote_line(line: str) -> str:
     """
@@ -155,6 +157,7 @@ def quote_line(line: str) -> str:
 class PreprocessConfig:
     ocultar_tokens: Tuple[str, ...] = ("[Ocultar", "[Mostrar")
     quote_inside_ocultar: bool = True
+
 
 def preprocess_text(text: str, cfg: PreprocessConfig = PreprocessConfig()) -> str:
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -177,7 +180,11 @@ def preprocess_text(text: str, cfg: PreprocessConfig = PreprocessConfig()) -> st
 
         if in_aux:
             num = parse_article_num(line)
-            if num is not None and current_main_article is not None and num > current_main_article:
+            if (
+                num is not None
+                and current_main_article is not None
+                and num > current_main_article
+            ):
                 # Fin del bloque auxiliar; reprocesar esta línea como flujo principal
                 in_aux = False
             else:

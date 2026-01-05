@@ -6,10 +6,12 @@ from graph.state import RagState
 from core.models import RetrievalHit, DocumentChunk, Citation
 from graph.nodes.generate import generate_answer
 
+
 # Custom mock class to simulate LLM response with a direct content attribute
 class MockLLMResponse:
     def __init__(self, content: str):
         self.content = content
+
 
 @pytest.fixture
 def mock_llm():
@@ -22,12 +24,27 @@ def mock_llm():
     )
     return llm
 
+
 @pytest.fixture
 def sample_rag_state_with_documents():
     # Create a sample state that would be passed to the generate_answer node
-    doc_chunk_1 = DocumentChunk(id="cst-47", norma="CST", articulo="47", estructura={}, texto="Texto del artículo 47 sobre preaviso.", source={})
-    doc_chunk_2 = DocumentChunk(id="cst-64", norma="CST", articulo="64", estructura={}, texto="Texto del artículo 64 sobre indemnización.", source={})
-    
+    doc_chunk_1 = DocumentChunk(
+        id="cst-47",
+        norma="CST",
+        articulo="47",
+        estructura={},
+        texto="Texto del artículo 47 sobre preaviso.",
+        source={},
+    )
+    doc_chunk_2 = DocumentChunk(
+        id="cst-64",
+        norma="CST",
+        articulo="64",
+        estructura={},
+        texto="Texto del artículo 64 sobre indemnización.",
+        source={},
+    )
+
     documents = [
         RetrievalHit(chunk=doc_chunk_1, score=0.9, rank=1, method="fused"),
         RetrievalHit(chunk=doc_chunk_2, score=0.85, rank=2, method="fused"),
@@ -39,10 +56,13 @@ def sample_rag_state_with_documents():
         documents=documents,
         sufficiency_result={"ok": True, "reason": "Sufficient", "signals": {}},
         answer=None,
-        citations=None
+        citations=None,
     )
 
-def test_generate_answer_formats_prompt_and_parses_response(mock_llm, sample_rag_state_with_documents):
+
+def test_generate_answer_formats_prompt_and_parses_response(
+    mock_llm, sample_rag_state_with_documents
+):
     """
     Tests that the generate_answer node correctly:
     1. Formats the prompt with the context from retrieved documents.
@@ -59,7 +79,7 @@ def test_generate_answer_formats_prompt_and_parses_response(mock_llm, sample_rag
     prompt_messages = call_args[0].to_messages()
     system_prompt = prompt_messages[0].content
     human_prompt = prompt_messages[1].content
-    
+
     assert "Texto del artículo 47" in system_prompt
     assert "Texto del artículo 64" in system_prompt
     assert "¿Cómo se calcula la indemnización por despido?" in human_prompt
@@ -67,10 +87,10 @@ def test_generate_answer_formats_prompt_and_parses_response(mock_llm, sample_rag
     # 3. Assert final state
     assert result_state["answer"] is not None
     assert "La indemnización por despido sin justa causa" in result_state["answer"]
-    
+
     assert result_state["citations"] is not None
     assert len(result_state["citations"]) == 2
-    
+
     # Check that the citations were parsed correctly
     citation_articles = {c.articulo for c in result_state["citations"]}
     assert "47" in citation_articles

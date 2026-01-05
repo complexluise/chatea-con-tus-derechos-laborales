@@ -1,6 +1,7 @@
 from graph.state import RagState
 from core.models import SufficiencyResult, RetrievalSettings
 
+
 def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagState:
     """
     Checks if the retrieved documents are sufficient for answering the question.
@@ -8,11 +9,11 @@ def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagStat
     print("--- checking sufficiency ---")
     documents = state["documents"]
     num_documents = len(documents)
-    
+
     # Default values for sufficiency result
     is_sufficient = False
     reason = ""
-    
+
     if num_documents == 0:
         reason = "No documents found."
     elif num_documents < settings.min_docs:
@@ -29,8 +30,5 @@ def sufficiency_checker(state: RagState, settings: RetrievalSettings) -> RagStat
             "min_docs_threshold": settings.min_docs,
         },
     )
-    
-    return {
-        **state,
-        "sufficiency_result": sufficiency_result
-    }
+
+    return {**state, "sufficiency_result": sufficiency_result}

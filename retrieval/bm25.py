@@ -2,6 +2,7 @@ from typing import List
 from rank_bm25 import BM25Okapi
 from core.models import DocumentChunk, RetrievalHit
 
+
 class BM25Retriever:
     def __init__(self, corpus: List[DocumentChunk]):
         self.corpus = corpus
@@ -23,6 +24,10 @@ class BM25Retriever:
         # Create RetrievalHit objects
         hits = []
         for rank, (score, chunk) in enumerate(scored_chunks[:k]):
-            hits.append(RetrievalHit(chunk=chunk, score=float(score), rank=rank + 1, method="bm25"))
+            hits.append(
+                RetrievalHit(
+                    chunk=chunk, score=float(score), rank=rank + 1, method="bm25"
+                )
+            )
 
         return hits

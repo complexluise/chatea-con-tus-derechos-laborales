@@ -17,6 +17,7 @@ from datetime import datetime
 
 # Configurar variables de entorno
 from dotenv import load_dotenv
+
 load_dotenv()
 
 # Imports del sistema RAG
@@ -66,20 +67,18 @@ def initialize_rag_system():
     vector_retriever = VectorRetriever(
         corpus=corpus,
         jina_api_key=api_keys.jina_api_key,
-        faiss_index_path=faiss_index_path
+        faiss_index_path=faiss_index_path,
     )
 
     hybrid_retriever = HybridRetriever(
-        vector_retriever=vector_retriever,
-        bm25_retriever=bm25_retriever,
-        corpus=corpus
+        vector_retriever=vector_retriever, bm25_retriever=bm25_retriever, corpus=corpus
     )
 
     print("Inicializando LLM...")
     llm = ChatGoogleGenerativeAI(
         model="gemini-2.0-flash-exp",
         google_api_key=api_keys.google_api_key,
-        temperature=0.0
+        temperature=0.0,
     )
 
     print("Construyendo grafo RAG...")
@@ -88,8 +87,7 @@ def initialize_rag_system():
 
     # Crear embeddings para RAGAS
     embeddings = JinaEmbeddings(
-        jina_api_key=api_keys.jina_api_key,
-        model_name="jina-embeddings-v3"
+        jina_api_key=api_keys.jina_api_key, model_name="jina-embeddings-v3"
     )
 
     print("Sistema RAG inicializado\n")
@@ -115,7 +113,7 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
             "sufficiency_result": None,
             "answer": None,
             "citations": None,
-            "ui_payload": None
+            "ui_payload": None,
         }
 
         try:
@@ -137,19 +135,15 @@ def run_rag_queries(compiled_graph, questions: List[str]) -> List[Dict[str, Any]
             documents = result.get("documents", [])
             contexts = [doc.chunk.texto for doc in documents[:8]]  # Top 8 contexts
 
-            results.append({
-                "question": question,
-                "answer": answer,
-                "contexts": contexts
-            })
+            results.append(
+                {"question": question, "answer": answer, "contexts": contexts}
+            )
 
         except Exception as e:
             print(f"  ERROR: {e}")
-            results.append({
-                "question": question,
-                "answer": f"Error: {str(e)}",
-                "contexts": []
-            })
+            results.append(
+                {"question": question, "answer": f"Error: {str(e)}", "contexts": []}
+            )
 
     return results
 
@@ -164,23 +158,25 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str], llm, embe
         llm: LLM de Langchain para evaluación
         embeddings: Embeddings de Langchain para evaluación
     """
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("EVALUACION CON RAGAS")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
     # Preparar dataset para RAGAS
     data = {
         "question": [r["question"] for r in results],
         "answer": [r["answer"] for r in results],
         "contexts": [r["contexts"] for r in results],
-        "ground_truth": ground_truths
+        "ground_truth": ground_truths,
     }
 
     # Crear dataset de HuggingFace
     dataset = HFDataset.from_dict(data)
 
     print("Ejecutando evaluacion RAGAS...")
-    print("   Metricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n")
+    print(
+        "   Metricas: Context Precision, Context Recall, Faithfulness, Answer Relevancy\n"
+    )
 
     # Evaluar con RAGAS usando nuestro LLM de Gemini y embeddings de Jina
     evaluation_results = evaluate(
@@ -200,9 +196,9 @@ def evaluate_with_ragas(results: List[Dict], ground_truths: List[str], llm, embe
 
 def main():
     """Función principal de evaluación."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("EVALUACION DEL SISTEMA RAG - CST COLOMBIA")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
     # 1. Cargar dataset de evaluación
     print("Cargando dataset de evaluacion...")
@@ -223,18 +219,23 @@ def main():
     evaluation_results = evaluate_with_ragas(results, ground_truths, llm, embeddings)
 
     # 5. Mostrar resultados
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("RESULTADOS DE LA EVALUACION")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
     results_df = evaluation_results.to_pandas()
     print(results_df)
 
     # Calcular promedios
-    print("\n" + "-"*60)
+    print("\n" + "-" * 60)
     print("METRICAS PROMEDIO")
-    print("-"*60)
-    for metric in ["context_precision", "context_recall", "faithfulness", "answer_relevancy"]:
+    print("-" * 60)
+    for metric in [
+        "context_precision",
+        "context_recall",
+        "faithfulness",
+        "answer_relevancy",
+    ]:
         if metric in results_df.columns:
             avg = results_df[metric].mean()
             print(f"{metric:25s}: {avg:.4f}")
@@ -245,9 +246,9 @@ def main():
     results_df.to_csv(output_path, index=False)
     print(f"\nResultados guardados en: {output_path}")
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("EVALUACION COMPLETADA")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
 
 if __name__ == "__main__":

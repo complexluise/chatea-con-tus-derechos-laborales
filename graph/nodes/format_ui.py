@@ -45,12 +45,7 @@ def format_for_ui(state: RagState) -> RagState:
 
     # Create UiPayload
     ui_payload = UiPayload(
-        answer_markdown=answer_markdown,
-        citations=citations or [],
-        sources=documents
+        answer_markdown=answer_markdown, citations=citations or [], sources=documents
     )
 
-    return {
-        **state,
-        "ui_payload": ui_payload
-    }
+    return {**state, "ui_payload": ui_payload}
