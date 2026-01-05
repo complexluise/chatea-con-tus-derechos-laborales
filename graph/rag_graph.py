@@ -3,10 +3,11 @@ from enum import Enum
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.graph import END, StateGraph
 
-from core.models import RetrievalSettings
+from core.models import ApiKeys, RetrievalSettings
 from graph.nodes.format_ui import format_for_ui
 from graph.nodes.generate import generate_answer
 from graph.nodes.normalization import normalize_query
+from graph.nodes.rerank import rerank_documents
 from graph.nodes.retrieval import retrieve_documents
 from graph.nodes.scope_check import check_scope
 from graph.nodes.sufficiency import sufficiency_checker
@@ -44,8 +45,15 @@ def route_sufficiency(state: RagState) -> str:
 
 
 class RagGraph:
-    def __init__(self, retriever: HybridRetriever):
+    def __init__(
+        self,
+        retriever: HybridRetriever,
+        api_keys: ApiKeys | None = None,
+        settings: RetrievalSettings | None = None,
+    ):
         self.retriever = retriever
+        self.api_keys = api_keys or ApiKeys()
+        self.settings = settings or RetrievalSettings()
 
     def build(self, llm: BaseChatModel):
         workflow = StateGraph(RagState)
@@ -58,8 +66,12 @@ class RagGraph:
             lambda state: retrieve_documents(state, self.retriever),
         )
         workflow.add_node(
+            "rerank_documents",
+            lambda state: rerank_documents(state, self.api_keys, self.settings),
+        )
+        workflow.add_node(
             "check_sufficiency",
-            lambda state: sufficiency_checker(state, RetrievalSettings()),
+            lambda state: sufficiency_checker(state, self.settings),
         )
         workflow.add_node("generate_answer", lambda state: generate_answer(state, llm))
         workflow.add_node("format_ui", format_for_ui)
@@ -78,7 +90,9 @@ class RagGraph:
             },
         )
 
-        workflow.add_edge("retrieve_documents", "check_sufficiency")
+        # After retrieval, conditionally go to rerank or sufficiency check
+        workflow.add_edge("retrieve_documents", "rerank_documents")
+        workflow.add_edge("rerank_documents", "check_sufficiency")
 
         # Conditional edge based on sufficiency check
         workflow.add_conditional_edges(
