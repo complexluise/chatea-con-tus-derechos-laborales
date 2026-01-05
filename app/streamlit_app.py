@@ -219,8 +219,13 @@ def initialize_rag_system(jina_api_key: str, google_api_key: str) -> RagGraph | 
         return None
 
 
-def format_response(result: dict[str, Any]) -> tuple[str, list[Any], list[Any]]:
-    """Format the graph result for display."""
+def format_response(result: dict[str, Any]) -> tuple[str, str, list[Any], list[Any]]:
+    """
+    Format the graph result for display.
+
+    Returns:
+        tuple: (short_answer, detailed_explanation, citations, sources)
+    """
     # Use ui_payload if available (it's a UiPayload Pydantic object)
     ui_payload = result.get("ui_payload")
 
@@ -229,24 +234,32 @@ def format_response(result: dict[str, Any]) -> tuple[str, list[Any], list[Any]]:
         answer_text = ui_payload.answer_markdown
         citations = ui_payload.citations  # List of Citation objects
         sources = ui_payload.sources  # List of RetrievalHit objects
-        return answer_text, citations, sources
 
-    # Fallback to old format (shouldn't happen with current implementation)
-    answer = result.get("answer", "No se generó respuesta")
+        # Try to extract sections from answer_text
+        short_answer = result.get("short_answer", answer_text)
+        detailed_explanation = result.get("detailed_explanation", "")
+
+        return short_answer, detailed_explanation, citations, sources
+
+    # Fallback: use direct state fields
+    short_answer = result.get("short_answer")
+    detailed_explanation = result.get("detailed_explanation")
     citations = result.get("citations", [])
     documents = result.get("documents", [])
 
-    # Format answer
-    if isinstance(answer, list):
-        # Handle Gemini response format
-        if answer and isinstance(answer[0], dict) and "text" in answer[0]:
-            answer_text = answer[0]["text"]
+    # If no short_answer, fall back to full answer
+    if not short_answer:
+        answer = result.get("answer", "No se generó respuesta")
+        if isinstance(answer, list):
+            # Handle Gemini response format
+            if answer and isinstance(answer[0], dict) and "text" in answer[0]:
+                short_answer = answer[0]["text"]
+            else:
+                short_answer = str(answer)
         else:
-            answer_text = str(answer)
-    else:
-        answer_text = answer
+            short_answer = answer
 
-    return answer_text, citations, documents
+    return short_answer, detailed_explanation or "", citations, documents
 
 
 # Main chat interface
@@ -255,7 +268,17 @@ st.divider()
 # Display chat messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
+        # Display main content (short answer for assistant)
         st.markdown(message["content"])
+
+        # Show detailed explanation if available (new format)
+        if (
+            message["role"] == "assistant"
+            and "detailed_explanation" in message
+            and message["detailed_explanation"]
+        ):
+            with st.expander("📖 Explicación detallada", expanded=False):
+                st.markdown(message["detailed_explanation"])
 
         # Show cited sources if available
         if message["role"] == "assistant" and "sources" in message:
@@ -317,84 +340,127 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
         st.markdown(prompt)
 
     # Generate response
-    with st.chat_message("assistant"):
-        with st.spinner("🤔 Pensando..."):
-            try:
-                # Create retrieval settings
-                settings = RetrievalSettings(
-                    alpha=alpha,
-                    k_final=k_final,
-                    use_rerank=use_rerank and bool(cohere_api_key),
-                    strict_mode=strict_mode,
-                )
+    with st.chat_message("assistant"), st.spinner("🤔 Pensando..."):
+        try:
+            # Create retrieval settings
+            settings = RetrievalSettings(
+                alpha=alpha,
+                k_final=k_final,
+                use_rerank=use_rerank and bool(cohere_api_key),
+                strict_mode=strict_mode,
+            )
 
-                # Run the graph
-                initial_state = {
-                    "question": prompt,
-                    "normalized_question": "",
-                    "is_in_scope": True,  # Will be checked by scope_check node
-                    "scope_message": None,
-                    "documents": [],
-                    "sufficiency_result": None,
-                    "answer": None,
-                    "citations": None,
-                    "ui_payload": None,
-                }
+            # Run the graph
+            initial_state = {
+                "question": prompt,
+                "normalized_question": "",
+                "is_in_scope": True,  # Will be checked by scope_check node
+                "scope_message": None,
+                "documents": [],
+                "sufficiency_result": None,
+                "answer": None,
+                "short_answer": None,
+                "detailed_explanation": None,
+                "context_suggestions": None,
+                "citations": None,
+                "ui_payload": None,
+            }
 
-                result = st.session_state.rag_graph.invoke(initial_state)
+            result = st.session_state.rag_graph.invoke(initial_state)
 
-                # Increment query counter AFTER successful execution
-                st.session_state.rate_limiter.increment()
+            # Increment query counter AFTER successful execution
+            st.session_state.rate_limiter.increment()
 
-                # Format and display response
-                answer_text, citations, documents = format_response(result)
-                st.markdown(answer_text)
+            # Format and display response
+            short_answer, detailed_explanation, citations, documents = format_response(result)
 
-                # Show cited sources (only articles that were actually cited)
-                if citations:
-                    with st.expander("📚 Ver Fuentes Citadas"):
-                        # Create a map of chunk_id to document for quick lookup
-                        doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
+            # === Answer Card UI ===
+            # Display short answer prominently
+            st.markdown("### 💬 Respuesta")
+            st.info(short_answer)
 
-                        for citation in citations:
-                            # Get the full document from the retrieved documents
-                            doc_hit = doc_map.get(citation.chunk_id)
-                            if doc_hit:
-                                doc = doc_hit.chunk
-                                st.markdown(f"**Artículo {citation.articulo}**")
-                                st.caption(f"*{citation.quote}*")
-                                with st.expander(
-                                    f"Ver texto completo del Artículo {citation.articulo}"
-                                ):
-                                    st.text(doc.texto)
-                                st.divider()
+            # Show article chips (cited articles as buttons/tags)
+            if citations:
+                st.markdown("**📖 Artículos citados:**")
+                cols = st.columns(len(citations[:5]))  # Max 5 chips per row
+                for idx, citation in enumerate(citations[:5]):
+                    with cols[idx]:
+                        st.button(
+                            f"Art. {citation.articulo}",
+                            key=f"chip_{idx}_{citation.articulo}",
+                            type="secondary",
+                            disabled=True,  # Just for display
+                            use_container_width=True,
+                        )
 
-                # Save to session state (only cited sources)
-                sources_data: list = []
-                if citations:
+            # Show context suggestions if available
+            context_suggestions = result.get("context_suggestions")
+            if context_suggestions:
+                st.markdown("**💡 Para una respuesta más precisa, considera especificar:**")
+                suggestion_cols = st.columns(min(3, len(context_suggestions)))
+                for idx, suggestion in enumerate(context_suggestions[:3]):
+                    col_idx = idx % 3
+                    with suggestion_cols[col_idx]:
+                        if st.button(
+                            suggestion,
+                            key=f"suggestion_{idx}_{hash(suggestion)}",
+                            help="Haz clic para agregar esta información a tu pregunta",
+                            use_container_width=True,
+                        ):
+                            # Pre-fill the chat input with enriched question
+                            st.info(f"💡 Tip: Reformula tu pregunta incluyendo: {suggestion}")
+
+            # Show detailed explanation if available
+            if detailed_explanation:
+                with st.expander("📖 Explicación detallada", expanded=False):
+                    st.markdown(detailed_explanation)
+
+            # Show cited sources (only articles that were actually cited)
+            if citations:
+                with st.expander("📚 Ver Fuentes Completas"):
+                    # Create a map of chunk_id to document for quick lookup
                     doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
+
                     for citation in citations:
+                        # Get the full document from the retrieved documents
                         doc_hit = doc_map.get(citation.chunk_id)
                         if doc_hit:
                             doc = doc_hit.chunk
-                            sources_data.append(
-                                {
-                                    "articulo": doc.articulo,
-                                    "texto": doc.texto,
-                                    "quote": citation.quote,
-                                }
-                            )
+                            st.markdown(f"**Artículo {citation.articulo}**")
+                            st.caption(f"*{citation.quote}*")
+                            with st.expander(
+                                f"Ver texto completo del Artículo {citation.articulo}"
+                            ):
+                                st.text(doc.texto)
+                            st.divider()
 
-                st.session_state.messages.append(
-                    {
-                        "role": "assistant",
-                        "content": answer_text,
-                        "sources": sources_data,
-                    }
-                )
+            # Save to session state (only cited sources)
+            sources_data: list = []
+            if citations:
+                doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
+                for citation in citations:
+                    doc_hit = doc_map.get(citation.chunk_id)
+                    if doc_hit:
+                        doc = doc_hit.chunk
+                        sources_data.append(
+                            {
+                                "articulo": doc.articulo,
+                                "texto": doc.texto,
+                                "quote": citation.quote,
+                            }
+                        )
 
-            except Exception as e:
-                st.error(f"❌ Error al procesar la pregunta: {str(e)}")
-                import traceback
+            st.session_state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": short_answer,
+                    "detailed_explanation": detailed_explanation,
+                    "sources": sources_data,
+                }
+            )
 
-                st.code(traceback.format_exc())
+        except Exception as e:
+            st.error(f"❌ Error al procesar la pregunta: {str(e)}")
+            import traceback
+
+            st.code(traceback.format_exc())
