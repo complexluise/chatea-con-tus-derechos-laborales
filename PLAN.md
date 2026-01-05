@@ -247,10 +247,324 @@
 
 ---
 
-### **Fase 6: Pruebas End-to-End y Preparación para Despliegue**
+### **Fase 6: Documentación para Usuarios y Desarrolladores**
 
-**Objetivo:** Realizar pruebas completas, asegurar la calidad y preparar la PoC para ser compartida.
+**Objetivo:** Crear documentación completa que haga el proyecto accesible tanto para usuarios finales como para desarrolladores que quieran contribuir.
+
+**User Story 6.1: README.md Completo y Accesible**
+> **Como** usuario o desarrollador colombiano que encuentra este proyecto,
+> **quiero** entender rápidamente qué hace, por qué existe y cómo usarlo,
+> **para que** pueda beneficiarme del proyecto o contribuir a él.
 
 **Tareas:**
-- [ ] **Documentación:** Escribir un `README.md` claro con instrucciones de instalación y ejecución.
-- [ ] **Limpieza de código:** Revisar el código, añadir docstrings y asegurar que los logs no expongan información sensible.
+- [ ] **Contexto del Problema:** Explicar el CST y por qué es difícil acceder a esta información.
+- [ ] **Solución Propuesta:** Describir cómo este chatbot ayuda con lenguaje claro.
+- [ ] **Demo Visual:** Agregar screenshots o GIF de la aplicación en uso.
+- [ ] **Instalación Paso a Paso:** Guía detallada desde cero (Python, uv, API keys).
+- [ ] **Uso Básico:** Ejemplos de preguntas que se pueden hacer.
+- [ ] **Arquitectura Overview:** Diagrama simple del flujo RAG.
+- [ ] **Stack Tecnológico:** Lista de tecnologías usadas con enlaces.
+- [ ] **Badges:** Agregar badges de tests, cobertura, licencia.
+
+**User Story 6.2: Variables de Entorno Documentadas**
+> **Como** nuevo desarrollador,
+> **quiero** saber qué API keys necesito y cómo configurarlas,
+> **para que** pueda correr el proyecto localmente sin adivinar.
+
+**Tareas:**
+- [ ] **Crear .env.example:** Template con todas las variables necesarias.
+- [ ] **Documentar cada variable:** Explicar para qué sirve cada API key y dónde obtenerla.
+- [ ] **Configuración Opcional:** Distinguir entre obligatorias y opcionales.
+
+---
+
+### **Fase 7: Contribución y Comunidad Open Source**
+
+**Objetivo:** Establecer las bases para una comunidad open source saludable, especialmente en el contexto colombiano donde la cultura de contribución está en desarrollo.
+
+**User Story 7.1: Guías de Contribución**
+> **Como** desarrollador que quiere contribuir,
+> **quiero** saber cómo hacerlo correctamente,
+> **para que** mis contribuciones sean aceptadas y útiles.
+
+**Tareas:**
+- [ ] **CONTRIBUTING.md:** Crear guía de contribución que incluya:
+  - Cómo hacer fork y clonar el repo
+  - Cómo crear un branch
+  - Estándares de código (TDD, commits semánticos en español)
+  - Proceso de Pull Request
+  - Cómo correr los tests
+  - Áreas donde se necesita ayuda
+- [ ] **CODE_OF_CONDUCT.md:** Código de conducta inclusivo y respetuoso.
+- [ ] **Issue Templates:** Crear templates para:
+  - Bug report
+  - Feature request
+  - Pregunta sobre el CST (mejora de dataset)
+  - Respuesta incorrecta (feedback de calidad)
+- [ ] **Pull Request Template:** Template con checklist.
+
+**User Story 7.2: Roadmap y Visión del Proyecto**
+> **Como** potencial colaborador,
+> **quiero** entender hacia dónde va el proyecto,
+> **para que** pueda alinear mis contribuciones con la visión.
+
+**Tareas:**
+- [ ] **ROADMAP.md:** Crear roadmap público con:
+  - Visión a largo plazo (democratizar acceso a info legal en Colombia)
+  - Próximas features planeadas
+  - Ideas para explorar (voz, WhatsApp bot, etc.)
+  - Cómo votar o proponer nuevas ideas
+
+---
+
+### **Fase 8: Legal, Licenciamiento y Disclaimers**
+
+**Objetivo:** Establecer claramente los términos legales del proyecto y proteger tanto a usuarios como a mantenedores.
+
+**User Story 8.1: Licencia Open Source**
+> **Como** usuario o desarrollador,
+> **quiero** saber bajo qué términos puedo usar y modificar este código,
+> **para que** sepa mis derechos y obligaciones.
+
+**Tareas:**
+- [ ] **Elegir Licencia:** Decidir entre MIT, Apache 2.0, o GPLv3.
+  - Recomendación: MIT (más permisiva, fomenta adopción)
+- [ ] **Agregar LICENSE:** Archivo de licencia en la raíz.
+- [ ] **Headers de Licencia:** Considerar agregar headers a archivos clave.
+
+**User Story 8.2: Disclaimers Legales**
+> **Como** mantenedor del proyecto,
+> **quiero** dejar claro que esto no es asesoría legal,
+> **para que** los usuarios entiendan las limitaciones y yo esté protegido.
+
+**Tareas:**
+- [ ] **Disclaimer en README:** Sección clara sobre limitaciones.
+- [ ] **Disclaimer en UI:** Mensaje visible en la aplicación (ya existe, verificar).
+- [ ] **LEGAL.md:** Documento detallado con:
+  - Fuente de los datos (CST oficial)
+  - Actualización de datos (cuándo se actualizó)
+  - Limitaciones del sistema (puede tener errores)
+  - No sustituye asesoría legal profesional
+  - Contacto para correcciones
+
+---
+
+### **Fase 9: Calidad de Código y Tooling**
+
+**Objetivo:** Establecer herramientas automáticas que mantengan la calidad del código y faciliten la contribución.
+
+**User Story 9.1: Linting y Formateo Automático**
+> **Como** contribuidor,
+> **quiero** que el código se formatee automáticamente,
+> **para que** no pierda tiempo en detalles de estilo.
+
+**Tareas:**
+- [ ] **Configurar Ruff:** Linter moderno y rápido para Python.
+- [ ] **Configurar Black/Ruff Format:** Formateo automático.
+- [ ] **Configurar mypy:** Type checking estático.
+- [ ] **pyproject.toml:** Centralizar configuración de herramientas.
+- [ ] **Pre-commit hooks:** Instalar hooks que corran antes de commit:
+  - Formateo automático
+  - Linting
+  - Type checking
+  - Tests rápidos
+
+**User Story 9.2: Integración Continua (CI/CD)**
+> **Como** mantenedor,
+> **quiero** que los tests corran automáticamente en cada PR,
+> **para que** detecte problemas antes de mergear.
+
+**Tareas:**
+- [ ] **GitHub Actions:** Crear workflow de CI que:
+  - Corra tests en cada push/PR
+  - Verifique linting
+  - Calcule cobertura de tests
+  - Publique resultados en PR
+- [ ] **Coverage Badge:** Agregar badge de cobertura a README.
+- [ ] **Test en Múltiples Versiones:** Python 3.11, 3.12, 3.13.
+
+---
+
+### **Fase 10: Deployment y Producción**
+
+**Objetivo:** Facilitar el despliegue del proyecto en diferentes plataformas y ambientes.
+
+**User Story 10.1: Containerización**
+> **Como** usuario o DevOps,
+> **quiero** poder desplegar la aplicación con Docker,
+> **para que** sea fácil de distribuir y mantener.
+
+**Tareas:**
+- [ ] **Dockerfile:** Crear Dockerfile optimizado multi-stage.
+- [ ] **docker-compose.yml:** Para desarrollo local fácil.
+- [ ] **.dockerignore:** Excluir archivos innecesarios.
+- [ ] **Health check:** Endpoint para verificar estado del servicio.
+
+**User Story 10.2: Guías de Deployment**
+> **Como** usuario que quiere hostear la app,
+> **quiero** guías para diferentes plataformas,
+> **para que** pueda elegir la que me convenga.
+
+**Tareas:**
+- [ ] **DEPLOYMENT.md:** Crear guía con instrucciones para:
+  - Railway
+  - Render
+  - Fly.io
+  - Google Cloud Run
+  - Self-hosting con Docker
+- [ ] **Costos Estimados:** Tabla comparativa de costos.
+- [ ] **Configuración de Secretos:** Cómo manejar API keys en producción.
+
+---
+
+### **Fase 11: Sistema de Feedback y Mejora Continua**
+
+**Objetivo:** Crear un loop de retroalimentación que permita mejorar continuamente la calidad de las respuestas basándose en uso real.
+
+**User Story 11.1: Feedback en la Aplicación**
+> **Como** usuario,
+> **quiero** poder reportar si una respuesta fue útil o incorrecta,
+> **para que** el sistema mejore con el tiempo.
+
+**Tareas:**
+- [ ] **UI de Feedback:** Agregar botones "👍 Útil" / "👎 No útil" después de cada respuesta.
+- [ ] **Formulario de Reporte:** Si marca "No útil", permitir:
+  - Explicar qué estuvo mal
+  - Sugerir respuesta correcta
+  - Indicar artículos relevantes omitidos
+- [ ] **Almacenamiento de Feedback:** Decidir dónde guardar:
+  - Opción simple: GitHub Issues automáticos
+  - Opción avanzada: Base de datos
+- [ ] **Privacy:** Asegurar que no se guarde info personal.
+
+**User Story 11.2: Proceso de Mejora Basado en Feedback**
+> **Como** mantenedor,
+> **quiero** un proceso claro para incorporar feedback,
+> **para que** las mejoras sean sistemáticas.
+
+**Tareas:**
+- [ ] **Documentar Proceso:** En CONTRIBUTING.md, explicar:
+  - Cómo revisar feedback acumulado
+  - Cómo mejorar el dataset basado en errores
+  - Cómo ajustar prompts basado en patrones
+  - Cómo re-evaluar con RAGAS después de cambios
+- [ ] **Métricas de Feedback:** Dashboard simple con:
+  - % de respuestas positivas vs negativas
+  - Categorías de problemas comunes
+  - Preguntas sin respuesta satisfactoria
+- [ ] **Changelog:** Mantener CHANGELOG.md con mejoras basadas en feedback.
+
+**User Story 11.3: Monitoreo de Calidad**
+> **Como** mantenedor,
+> **quiero** monitorear la calidad de respuestas en producción,
+> **para que** detecte degradación o problemas.
+
+**Tareas:**
+- [ ] **Logging Estructurado:** Implementar logs que capturen:
+  - Pregunta (anonimizada)
+  - Artículos recuperados
+  - Score de suficiencia
+  - Latencia
+  - Errores
+- [ ] **Métricas Básicas:** Opcional, usar servicio gratuito para trackear:
+  - Queries por día
+  - Latencia promedio
+  - Tasa de error
+  - Distribución de temas consultados
+- [ ] **Alertas:** Notificación si algo falla críticamente.
+
+---
+
+### **Fase 12: Contexto y Accesibilidad Colombiana**
+
+**Objetivo:** Adaptar el proyecto específicamente para el contexto colombiano, haciéndolo más accesible y relevante culturalmente.
+
+**User Story 12.1: Explicación del CST para Público General**
+> **Como** usuario colombiano sin conocimiento legal,
+> **quiero** entender qué es el CST y por qué es importante,
+> **para que** valore la herramienta y la use correctamente.
+
+**Tareas:**
+- [ ] **Sección en README:** "¿Qué es el Código Sustantivo del Trabajo?"
+  - Historia breve del CST en Colombia
+  - Qué derechos cubre
+  - Por qué es importante conocerlo
+  - Estadísticas de informalidad laboral en Colombia
+- [ ] **Landing Page (Opcional):** Crear página estática simple con:
+  - Explicación accesible del problema
+  - Demo interactivo
+  - Casos de uso comunes (liquidación, horas extras, etc.)
+
+**User Story 12.2: Enlaces a Recursos Oficiales**
+> **Como** usuario,
+> **quiero** acceso a fuentes oficiales del gobierno colombiano,
+> **para que** pueda verificar información o buscar ayuda profesional.
+
+**Tareas:**
+- [ ] **Recursos en README/UI:** Agregar enlaces a:
+  - MinTrabajo (Ministerio del Trabajo)
+  - Texto oficial del CST actualizado
+  - Inspecciones de trabajo regionales
+  - Líneas de denuncia de violaciones laborales
+  - Organizaciones de apoyo legal gratuito
+- [ ] **Cuándo buscar ayuda profesional:** Guía de cuándo contactar un abogado.
+
+**User Story 12.3: Casos de Uso Colombianos**
+> **Como** usuario colombiano,
+> **quiero** ver ejemplos relevantes a mi contexto,
+> **para que** entienda cómo usar la herramienta para mis necesidades.
+
+**Tareas:**
+- [ ] **Ejemplos en README:** Agregar casos de uso concretos:
+  - "Me despidieron sin justa causa, ¿a qué tengo derecho?"
+  - "¿Cuánto deben pagarme de prima este mes?"
+  - "Mi empleador no me ha pagado cesantías, ¿qué hago?"
+  - "Trabajo más de 8 horas diarias, ¿me deben pagar horas extras?"
+- [ ] **FAQs:** Sección de preguntas frecuentes con respuestas directas.
+
+---
+
+### **Fase 13: Pruebas End-to-End y Validación Final**
+
+**Objetivo:** Realizar pruebas exhaustivas del sistema completo y validar con usuarios reales antes del lanzamiento.
+
+**User Story 13.1: Suite de Pruebas Manuales**
+> **Como** tester,
+> **quiero** una lista de pruebas manuales para verificar la aplicación,
+> **para que** asegure que todo funciona antes de lanzar.
+
+**Tareas:**
+- [ ] **Documento de Test Cases:** Crear `evals/MANUAL_TESTS.md` con:
+  - Instalación desde cero
+  - Configuración de API keys
+  - UI responsive (mobile/desktop)
+  - Flujo completo de pregunta-respuesta
+  - Manejo de errores (sin API keys, sin conexión)
+  - Casos edge (preguntas ambiguas, off-topic)
+- [ ] **Ejecutar Test Cases:** Correr cada caso y documentar resultados.
+
+**User Story 13.2: Beta Testing con Usuarios Reales**
+> **Como** creador del proyecto,
+> **quiero** que usuarios reales prueben la aplicación,
+> **para que** detecte problemas de usabilidad y calidad de respuestas.
+
+**Tareas:**
+- [ ] **Reclutar Beta Testers:** 5-10 personas (estudiantes, trabajadores, RH).
+- [ ] **Guía de Beta Testing:** Documento con:
+  - Qué probar
+  - Cómo reportar problemas
+  - Preguntas de feedback
+- [ ] **Sesiones de Testing:** Observar uso y tomar notas.
+- [ ] **Incorporar Feedback:** Iterar basado en resultados.
+
+**User Story 13.3: Validación Legal (Opcional pero Recomendado)**
+> **Como** creador responsable,
+> **quiero** que un abogado laboralista revise algunas respuestas,
+> **para que** valide la precisión del sistema.
+
+**Tareas:**
+- [ ] **Seleccionar Preguntas:** 20 preguntas clave del dataset.
+- [ ] **Generar Respuestas:** Correr el sistema y guardar respuestas.
+- [ ] **Revisión Legal:** Conseguir abogado laboralista que revise.
+- [ ] **Documentar Resultados:** Crear reporte de validación legal.
+- [ ] **Agregar Disclaimer:** Si hay limitaciones identificadas, documentarlas.
