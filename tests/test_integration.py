@@ -74,7 +74,17 @@ def test_end_to_end_rag_flow(hybrid_retriever, llm, retrieval_settings):
 
     # 2. Input
     question = "¿Cuál es la finalidad primordial del Código Sustantivo del Trabajo y dónde rige?"
-    inputs = {"question": question}
+    inputs = {
+        "question": question,
+        "normalized_question": "",
+        "is_in_scope": True,
+        "scope_message": None,
+        "documents": [],
+        "sufficiency_result": None,
+        "answer": None,
+        "citations": None,
+        "ui_payload": None,
+    }
 
     # 3. Execution
     final_state = app.invoke(inputs)
@@ -82,6 +92,7 @@ def test_end_to_end_rag_flow(hybrid_retriever, llm, retrieval_settings):
     # 4. Assertions
     assert final_state["question"] == question
     assert final_state["normalized_question"] == question # Expect simple normalization here
+    assert final_state["is_in_scope"] is True  # Should be in scope
     assert final_state["documents"] is not None
     assert len(final_state["documents"]) > 0
     assert final_state["sufficiency_result"].ok is True

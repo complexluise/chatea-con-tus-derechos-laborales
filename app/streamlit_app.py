@@ -11,6 +11,8 @@ from retrieval.vector_store import VectorRetriever
 from retrieval.fusion import HybridRetriever
 from graph.rag_graph import RagGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
+from app.rate_limiter import RateLimiter
+from app.conversation_memory import ConversationMemory
 
 # Debug mode - Set to True to auto-load API keys from .env
 DEBUG = True
@@ -50,6 +52,18 @@ if "rag_graph" not in st.session_state:
 
 if "retriever_initialized" not in st.session_state:
     st.session_state.retriever_initialized = False
+
+if "rate_limiter" not in st.session_state:
+    st.session_state.rate_limiter = RateLimiter(max_queries=5)
+
+if "conversation_memory" not in st.session_state:
+    st.session_state.conversation_memory = ConversationMemory(max_turns=3)
+    # Add system message
+    st.session_state.conversation_memory.add_message(
+        "system",
+        "Eres un asistente experto en el Código Sustantivo del Trabajo de Colombia. "
+        "Responde basándote únicamente en la evidencia provista. Cita siempre los artículos relevantes."
+    )
 
 
 # Sidebar for configuration
@@ -257,6 +271,30 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
         st.error("❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)")
         st.stop()
 
+    # Create API keys object for rate limiting check
+    api_keys = ApiKeys(
+        google_api_key=google_api_key if google_api_key else None,
+        jina_api_key=jina_api_key if jina_api_key else None,
+        cohere_api_key=cohere_api_key if cohere_api_key else None
+    )
+
+    # Check rate limit BEFORE processing query
+    if not st.session_state.rate_limiter.can_make_query(api_keys):
+        remaining = st.session_state.rate_limiter.get_remaining_queries(api_keys)
+        st.error(
+            f"⚠️ **Límite de Consultas Alcanzado**\n\n"
+            f"Has usado tu límite de 5 preguntas con las API keys por defecto.\n\n"
+            f"💡 **Para uso ilimitado:** Configura tus propias API keys en la sidebar:\n"
+            f"- [Google API Key](https://makersuite.google.com/app/apikey) (Gemini - gratis)\n"
+            f"- [Jina API Key](https://jina.ai/) (Embeddings - gratis hasta 1M tokens/mes)"
+        )
+        st.stop()
+
+    # Show remaining queries if using default keys
+    remaining = st.session_state.rate_limiter.get_remaining_queries(api_keys)
+    if remaining is not None and remaining < 5:
+        st.info(f"ℹ️ Consultas restantes con credenciales por defecto: {remaining}/5")
+
     # Initialize RAG system if not already done
     if not st.session_state.retriever_initialized:
         compiled_graph = initialize_rag_system(jina_api_key, google_api_key)
@@ -287,6 +325,8 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 initial_state = {
                     "question": prompt,
                     "normalized_question": "",
+                    "is_in_scope": True,  # Will be checked by scope_check node
+                    "scope_message": None,
                     "documents": [],
                     "sufficiency_result": None,
                     "answer": None,
@@ -295,6 +335,9 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 }
 
                 result = st.session_state.rag_graph.invoke(initial_state)
+
+                # Increment query counter AFTER successful execution
+                st.session_state.rate_limiter.increment()
 
                 # Format and display response
                 answer_text, citations, documents = format_response(result)
