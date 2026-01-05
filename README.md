@@ -45,27 +45,9 @@ Un chatbot que:
 
 ## 🚀 Demo Rápida
 
-**Pregunta:** "¿Cuánto deben pagarme de prima este mes?"
+Ejemplo de interacción
 
-**Respuesta del sistema:**
-
-> La prima de servicios equivale a un mes de salario por cada año trabajado. Se paga en dos cuotas: 50% en junio y 50% en diciembre.
->
-> Si trabajaste todo el semestre, recibes la mitad de un mes de salario. Si trabajaste menos, se calcula proporcional a los días trabajados.
->
-> **Fuentes:**
-> - Artículo 306 CST: *"... se pagará a razón de un mes de salario por año y proporcionalmente por fracción..."*
-
-Más ejemplos:
-- "Me despidieron sin justa causa, ¿qué me deben pagar?"
-- "¿Cuántos días de vacaciones me corresponden?"
-- "¿Qué es la subordinación laboral?"
-
----
-
-## 📸 Screenshots
-
-_[TODO: Agregar screenshots de la interfaz]_
+![image](assets\demo_conversacion.png)
 
 ---
 
@@ -73,55 +55,7 @@ _[TODO: Agregar screenshots de la interfaz]_
 
 Este proyecto usa un sistema **RAG (Retrieval-Augmented Generation)** de última generación:
 
-```
-┌─────────────┐
-│   Usuario   │
-│ (Pregunta)  │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────────────────────────┐
-│    Normalizador de Query       │
-│ (Limpia y mejora la pregunta)  │
-└────────────┬────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────┐
-│   Retriever Híbrido             │
-│  ┌──────────┐  ┌──────────┐    │
-│  │   BM25   │  │  Vector  │    │
-│  │ (Lexical)│  │(Semántico)│   │
-│  └─────┬────┘  └────┬─────┘    │
-│        └────────────┘           │
-│       (Fusión RRF)              │
-└────────────┬────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────┐
-│   Sufficiency Checker           │
-│ (¿Hay suficiente evidencia?)    │
-└────────────┬────────────────────┘
-             │
-             ├─ NO  → "No tengo suficiente info"
-             │
-             └─ SÍ  ▼
-┌─────────────────────────────────┐
-│    Generador (Gemini LLM)       │
-│ (Respuesta + Citas)             │
-└────────────┬────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────┐
-│   Formateador UI                │
-│ (Markdown + Fuentes)            │
-└────────────┬────────────────────┘
-             │
-             ▼
-       ┌──────────┐
-       │  Respuesta│
-       │ al Usuario│
-       └──────────┘
-```
+![image](assets/grafo_workflow.png)
 
 ### Stack Tecnológico
 
@@ -305,12 +239,9 @@ Ver [PLAN.md](./PLAN.md) para el roadmap completo.
 **Próximas funcionalidades:**
 
 - [ ] Sistema de feedback en la UI
-- [ ] Soporte para voz (speech-to-text)
-- [ ] Bot de WhatsApp
 - [ ] Más legislación laboral (decretos, resoluciones)
 - [ ] Jurisprudencia de la Corte Suprema
 - [ ] Calculadoras (liquidación, cesantías, etc.)
-- [ ] Modo multi-idioma (inglés, portugués)
 
 **¿Tienes una idea?** Abre un [Issue](../../issues/new) o [Discusión](../../discussions/new)!
 
