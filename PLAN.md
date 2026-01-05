@@ -257,14 +257,14 @@
 > **para que** pueda beneficiarme del proyecto o contribuir a él.
 
 **Tareas:**
-- [ ] **Contexto del Problema:** Explicar el CST y por qué es difícil acceder a esta información.
-- [ ] **Solución Propuesta:** Describir cómo este chatbot ayuda con lenguaje claro.
-- [ ] **Demo Visual:** Agregar screenshots o GIF de la aplicación en uso.
-- [ ] **Instalación Paso a Paso:** Guía detallada desde cero (Python, uv, API keys).
-- [ ] **Uso Básico:** Ejemplos de preguntas que se pueden hacer.
-- [ ] **Arquitectura Overview:** Diagrama simple del flujo RAG.
-- [ ] **Stack Tecnológico:** Lista de tecnologías usadas con enlaces.
-- [ ] **Badges:** Agregar badges de tests, cobertura, licencia.
+- [x] **Contexto del Problema:** Explicar el CST y por qué es difícil acceder a esta información.
+- [x] **Solución Propuesta:** Describir cómo este chatbot ayuda con lenguaje claro.
+- [x] **Demo Visual:** Agregar screenshots o GIF de la aplicación en uso.
+- [x] **Instalación Paso a Paso:** Guía detallada desde cero (Python, uv, API keys).
+- [x] **Uso Básico:** Ejemplos de preguntas que se pueden hacer.
+- [x] **Arquitectura Overview:** Diagrama simple del flujo RAG.
+- [x] **Stack Tecnológico:** Lista de tecnologías usadas con enlaces.
+- [x] **Badges:** Agregar badges de tests, cobertura, licencia.
 
 **User Story 6.2: Variables de Entorno Documentadas**
 > **Como** nuevo desarrollador,
@@ -272,9 +272,9 @@
 > **para que** pueda correr el proyecto localmente sin adivinar.
 
 **Tareas:**
-- [ ] **Crear .env.example:** Template con todas las variables necesarias.
-- [ ] **Documentar cada variable:** Explicar para qué sirve cada API key y dónde obtenerla.
-- [ ] **Configuración Opcional:** Distinguir entre obligatorias y opcionales.
+- [x] **Crear .env.example:** Template con todas las variables necesarias.
+- [x] **Documentar cada variable:** Explicar para qué sirve cada API key y dónde obtenerla.
+- [x] **Configuración Opcional:** Distinguir entre obligatorias y opcionales.
 
 ---
 
@@ -288,19 +288,19 @@
 > **para que** mis contribuciones sean aceptadas y útiles.
 
 **Tareas:**
-- [ ] **CONTRIBUTING.md:** Crear guía de contribución que incluya:
+- [x] **CONTRIBUTING.md:** Crear guía de contribución que incluya:
   - Cómo hacer fork y clonar el repo
   - Cómo crear un branch
   - Estándares de código (TDD, commits semánticos en español)
   - Proceso de Pull Request
   - Cómo correr los tests
   - Áreas donde se necesita ayuda
-- [ ] **CODE_OF_CONDUCT.md:** Código de conducta inclusivo y respetuoso.
-- [ ] **Issue Templates:** Crear templates para:
-  - Bug report
-  - Feature request
-  - Pregunta sobre el CST (mejora de dataset)
-  - Respuesta incorrecta (feedback de calidad)
+- [x] **CODE_OF_CONDUCT.md:** Código de conducta inclusivo y respetuoso.
+- [x] **Issue Templates:** Crear templates para:
+  - [x] Bug report
+  - [x] Feature request
+  - [x] Pregunta sobre el CST (mejora de dataset)
+  - [ ] Respuesta incorrecta (feedback de calidad)
 - [ ] **Pull Request Template:** Template con checklist.
 
 **User Story 7.2: Roadmap y Visión del Proyecto**
@@ -309,11 +309,12 @@
 > **para que** pueda alinear mis contribuciones con la visión.
 
 **Tareas:**
-- [ ] **ROADMAP.md:** Crear roadmap público con:
-  - Visión a largo plazo (democratizar acceso a info legal en Colombia)
-  - Próximas features planeadas
-  - Ideas para explorar (voz, WhatsApp bot, etc.)
-  - Cómo votar o proponer nuevas ideas
+- [ ] **ROADMAP -> PLAN.md:** Crear roadmap público con:
+  - [x] Historias de usuario realizadas
+  - [ ] Visión a largo plazo (democratizar acceso a info legal en Colombia)
+  - [ ] Próximas features planeadas
+  - [ ] Ideas para explorar (voz, WhatsApp bot, etc.)
+  - [ ] Cómo votar o proponer nuevas ideas
 
 ---
 
@@ -327,10 +328,10 @@
 > **para que** sepa mis derechos y obligaciones.
 
 **Tareas:**
-- [ ] **Elegir Licencia:** Decidir entre MIT, Apache 2.0, o GPLv3.
+- [x] **Elegir Licencia:** Decidir entre MIT, Apache 2.0, o GPLv3.
   - Recomendación: MIT (más permisiva, fomenta adopción)
-- [ ] **Agregar LICENSE:** Archivo de licencia en la raíz.
-- [ ] **Headers de Licencia:** Considerar agregar headers a archivos clave.
+- [x] **Agregar LICENSE:** Archivo de licencia en la raíz.
+- [x] **Headers de Licencia:** Considerar agregar headers a archivos clave.
 
 **User Story 8.2: Disclaimers Legales**
 > **Como** mantenedor del proyecto,
@@ -338,9 +339,9 @@
 > **para que** los usuarios entiendan las limitaciones y yo esté protegido.
 
 **Tareas:**
-- [ ] **Disclaimer en README:** Sección clara sobre limitaciones.
-- [ ] **Disclaimer en UI:** Mensaje visible en la aplicación (ya existe, verificar).
-- [ ] **LEGAL.md:** Documento detallado con:
+- [x] **Disclaimer en README:** Sección clara sobre limitaciones.
+- [x] **Disclaimer en UI:** Mensaje visible en la aplicación (ya existe, verificar).
+- [x] **LEGAL.md:** Documento detallado con:
   - Fuente de los datos (CST oficial)
   - Actualización de datos (cuándo se actualizó)
   - Limitaciones del sistema (puede tener errores)
@@ -359,11 +360,11 @@
 > **para que** no pierda tiempo en detalles de estilo.
 
 **Tareas:**
-- [ ] **Configurar Ruff:** Linter moderno y rápido para Python.
-- [ ] **Configurar Black/Ruff Format:** Formateo automático.
-- [ ] **Configurar mypy:** Type checking estático.
-- [ ] **pyproject.toml:** Centralizar configuración de herramientas.
-- [ ] **Pre-commit hooks:** Instalar hooks que corran antes de commit:
+- [x] **Configurar Ruff:** Linter moderno y rápido para Python.
+- [x] **Configurar Black/Ruff Format:** Formateo automático.
+- [x] **Configurar mypy:** Type checking estático.
+- [x] **pyproject.toml:** Centralizar configuración de herramientas.
+- [x] **Pre-commit hooks:** Instalar hooks que corran antes de commit:
   - Formateo automático
   - Linting
   - Type checking
@@ -395,10 +396,10 @@
 > **para que** sea fácil de distribuir y mantener.
 
 **Tareas:**
-- [ ] **Dockerfile:** Crear Dockerfile optimizado multi-stage.
-- [ ] **docker-compose.yml:** Para desarrollo local fácil.
-- [ ] **.dockerignore:** Excluir archivos innecesarios.
-- [ ] **Health check:** Endpoint para verificar estado del servicio.
+- [x] **Dockerfile:** Crear Dockerfile optimizado multi-stage.
+- [x] **docker-compose.yml:** Para desarrollo local fácil.
+- [x] **.dockerignore:** Excluir archivos innecesarios.
+- [x] **Health check:** Endpoint para verificar estado del servicio.
 
 **User Story 10.2: Guías de Deployment**
 > **Como** usuario que quiere hostear la app,
@@ -568,3 +569,301 @@
 - [ ] **Revisión Legal:** Conseguir abogado laboralista que revise.
 - [ ] **Documentar Resultados:** Crear reporte de validación legal.
 - [ ] **Agregar Disclaimer:** Si hay limitaciones identificadas, documentarlas.
+
+---
+
+### **Fase 14: Mejoras Post-Feedback y Rediseño UX (Sprint de Refinamiento)**
+
+**Objetivo:** Implementar las mejoras críticas identificadas en la retroalimentación de usuarios reales, enfocándose en protección de costos, guardrails de calidad y una experiencia de usuario diferenciadora que facilite la comprensión del CST.
+
+**Contexto:** Esta fase surge después de pruebas con usuarios reales. Ver análisis completo en `feedback.md` y propuesta de diseño en `ai_docs/propuesta_ux_ui.md`.
+
+**Filosofía de Diseño:**
+> "Chat primero. Respuesta corta siempre. Profundidad bajo demanda. Y una navegación no lineal que convierta el CST en un 'mapa de rutas' más que en un libro."
+
+---
+
+#### **Sprint 14.1: Protección y Guardrails (Backend Crítico)**
+
+**User Story 14.1.1: Rate Limiting para Protección de Costos**
+> **Como** creador del proyecto que paga por tokens,
+> **quiero** limitar el uso cuando se usan credenciales por defecto,
+> **para que** no haya abuso que genere costos insostenibles.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir test en `tests/app/test_rate_limiter.py` que verifique:
+  - Contador de preguntas se incrementa correctamente
+  - Se bloquea después de 5 preguntas con API keys por defecto
+  - Se permite uso ilimitado con API keys propias del usuario
+- [ ] **Implementación:** Crear `app/rate_limiter.py` con:
+  - Clase `RateLimiter` que maneja contador en session_state
+  - Método `is_default_keys()` para detectar si son keys por defecto
+  - Método `can_make_query()` que retorna True/False
+  - Método `increment_and_check()`
+- [ ] **Integración:** Modificar `app/streamlit_app.py` para:
+  - Inicializar rate limiter en session_state
+  - Verificar límite antes de procesar pregunta
+  - Mostrar mensaje claro: "Has usado X/5 preguntas de tu sesión gratuita. Configura tus propias API keys en la sidebar para uso ilimitado."
+- [ ] **Refactor:** Agregar reset de contador cuando usuario cambia API keys.
+
+**Prioridad:** 🔴 CRÍTICA (protección de costos)
+
+---
+
+**User Story 14.1.2: Scope Check - Guardrails de Dominio**
+> **Como** usuario,
+> **quiero** que el sistema me indique cuando hago preguntas fuera del CST,
+> **para que** no pierda tiempo esperando respuestas sobre temas no cubiertos.
+
+**Tareas (Ciclo TDD):**
+- [ ] **Test:** Escribir tests en `tests/graph/nodes/test_scope_check.py`:
+  - Pregunta dentro de scope (laboral) → `is_in_scope=True`
+  - Pregunta fuera de scope (ej. "¿Cómo cocinar arroz?") → `is_in_scope=False`
+  - Pregunta ambigua → manejo apropiado
+- [ ] **Implementación:** Crear `graph/nodes/scope_check.py`:
+  - Nodo `check_scope` que usa LLM para clasificar pregunta
+  - Prompt específico: "¿Esta pregunta está relacionada con el Código Sustantivo del Trabajo de Colombia?"
+  - Retorna booleano y razón
+- [ ] **Integración en Grafo:** Modificar `graph/rag_graph.py`:
+  - Añadir nodo `scope_check` después de `normalize_query`
+  - Agregar conditional edge: si out of scope → `end_out_of_scope`, si in scope → `retrieval`
+- [ ] **Actualizar Estado:** Agregar campo `is_in_scope: bool` y `scope_message: str` a `RagState`
+- [ ] **UI:** Modificar `format_for_ui` para mostrar mensaje amigable cuando está out of scope:
+  - "Esta pregunta está fuera del alcance del CST. Te puedo ayudar con temas como: contratos, despidos, liquidaciones, jornadas, etc."
+- [ ] **Refactor:** Hacer el prompt de clasificación configurable.
+
+**Prioridad:** 🔴 ALTA (calidad + costos)
+
+---
+
+**User Story 14.1.3: Memoria Conversacional Limitada**
+> **Como** sistema,
+> **quiero** mantener solo los últimos 3 turnos de conversación,
+> **para que** el contexto del LLM sea manejable y relevante.
+
+**Tareas:**
+- [ ] **Test:** Escribir test en `tests/app/test_conversation_memory.py`:
+  - Simular 10 mensajes (5 pares usuario-asistente)
+  - Verificar que solo se mantienen últimos 6 mensajes (3 pares)
+  - Verificar que mensaje de sistema se preserva
+- [ ] **Implementación:** Crear función `manage_conversation_memory()` en `app/streamlit_app.py`:
+  - Mantener 1 mensaje sistema + últimos 6 mensajes
+  - Implementar lógica de ventana deslizante
+- [ ] **Integración:** Llamar a esta función antes de renderizar chat y antes de enviar al grafo
+- [ ] **Refactor:** Hacer el tamaño de la ventana configurable (default: 3)
+
+**Prioridad:** 🟡 MEDIA (optimización de contexto)
+
+---
+
+#### **Sprint 14.2: Answer Card y Explicación (UX Core)**
+
+**User Story 14.2.1: Answer Card con Respuesta Corta**
+> **Como** usuario colombiano acostumbrado a WhatsApp,
+> **quiero** respuestas cortas y directas primero,
+> **para que** pueda entender rápidamente sin leer mucho texto legal.
+
+**Tareas:**
+- [ ] **Actualizar Prompts:** Modificar `graph/prompts.py`:
+  - Prompt de generación debe pedir: "Respuesta corta (3-6 líneas, lenguaje ciudadano)"
+  - Separar respuesta corta de explicación detallada
+- [ ] **Actualizar Estado:** Modificar `RagState` para incluir:
+  - `short_answer: str` - Respuesta corta (3-6 líneas)
+  - `detailed_explanation: str` - Explicación extendida (opcional)
+- [ ] **Modificar Nodo Generate:** Actualizar `graph/nodes/generate.py`:
+  - Extraer ambas secciones de la respuesta del LLM
+  - Poblar ambos campos en el estado
+- [ ] **Implementación UI:** Modificar `app/streamlit_app.py`:
+  - Renderizar respuesta corta en formato destacado
+  - Chips de artículos citados (botones pequeños con íconos)
+  - Sección de fuentes completa colapsada por defecto (expander)
+- [ ] **Refactor:** Crear componentes reutilizables en `app/ui_components.py`
+
+**Prioridad:** 🔴 ALTA (diferenciador clave)
+
+---
+
+**User Story 14.2.2: Sección "Explicación" Expandible**
+> **Como** usuario,
+> **quiero** poder solicitar más profundidad solo cuando la necesite,
+> **para que** pueda controlar la cantidad de información que recibo.
+
+**Tareas:**
+- [ ] **Actualizar Prompt:** Modificar prompt de generación para incluir sección estructurada:
+  - "¿Qué dice el CST?" (1-2 párrafos)
+  - "¿Qué significa en la práctica?" (bullets)
+  - "Artículos aplicables" (con snippets)
+- [ ] **Implementación UI:** En `app/streamlit_app.py`:
+  - Botón "📖 Explicación" (usando `st.button`)
+  - Cuando se hace clic: mostrar `st.expander` con explicación detallada
+  - Renderizar en formato estructurado (markdown con headers)
+- [ ] **Estado en Session:** Guardar estado de qué explicaciones están expandidas
+- [ ] **Refactor:** Componente `ExplanationSection` reutilizable
+
+**Prioridad:** 🔴 ALTA (profundidad bajo demanda)
+
+---
+
+**User Story 14.2.3: Preguntas Guiadas para Mejor Contexto**
+> **Como** usuario,
+> **quiero** que el sistema me sugiera información adicional que puedo dar,
+> **para que** obtenga respuestas más precisas sin saber qué preguntar.
+
+**Tareas:**
+- [ ] **Diseño de Sugerencias:** Crear `graph/context_suggestions.py`:
+  - Mapeo de temas → preguntas guiadas
+  - Ej. tema "despido" → ["Tipo de contrato", "Tiempo trabajado", "Justa causa?"]
+- [ ] **Actualizar Estado:** Agregar `context_suggestions: List[str]` a `RagState`
+- [ ] **Implementación UI:** En `app/streamlit_app.py`:
+  - Renderizar sugerencias como botones de acción
+  - Al hacer clic: pre-llenar input con pregunta enriquecida
+- [ ] **Integración con Nodo Generate:** El LLM debe sugerir qué contexto falta
+- [ ] **Refactor:** Hacer sugerencias dinámicas basadas en el tema detectado
+
+**Prioridad:** 🟡 MEDIA (mejora de RAG)
+
+---
+
+#### **Sprint 14.3: Navegación No Lineal "Rutas" (Feature Avanzada)**
+
+**User Story 14.3.1: Cálculo de Relaciones entre Artículos**
+> **Como** desarrollador,
+> **quiero** precalcular las relaciones entre artículos del CST,
+> **para que** pueda ofrecer navegación basada en conexiones reales.
+
+**Tareas:**
+- [ ] **Diseño:** Crear `data_pipeline/build_article_graph.py`:
+  - Script que procesa `cst.jsonl` y calcula relaciones
+  - Tipos de relaciones:
+    1. **Estructural:** Mismo libro/título/capítulo (metadata)
+    2. **Referencias explícitas:** Regex para detectar "Art. X", "Artículo X"
+    3. **Semántica:** Top-K vecinos por similaridad de embeddings
+- [ ] **Test:** Escribir test que verifique:
+  - Detección correcta de referencias explícitas
+  - Relaciones estructurales correctas
+  - Formato del grafo de salida (JSON)
+- [ ] **Implementación:**
+  - Generar archivo `data/article_relations.json`
+  - Formato: `{"CST-ART-64": {"structural": [...], "explicit": [...], "semantic": [...]}}`
+- [ ] **Integración:** Cargar grafo en memoria al iniciar aplicación
+- [ ] **Refactor:** Optimizar con cache
+
+**Prioridad:** 🟡 MEDIA (base para navegación)
+
+---
+
+**User Story 14.3.2: Vista "Navega la Red" en UI**
+> **Como** usuario,
+> **quiero** explorar artículos relacionados sin leer linealmente,
+> **para que** pueda entender el CST como un mapa de conceptos conectados.
+
+**Tareas:**
+- [ ] **Implementación UI:** En `app/streamlit_app.py`:
+  - Botón "🗺️ Navega la red" en cada respuesta
+  - Al hacer clic: mostrar sección con artículos relacionados
+  - Tres subsecciones:
+    1. "Mismo capítulo" (relaciones estructurales)
+    2. "Referencias explícitas" (artículos mencionados)
+    3. "Temas similares" (relaciones semánticas)
+- [ ] **Funcionalidad:**
+  - Cada artículo es clickable → muestra ficha con snippet
+  - Botón "Preguntar sobre este artículo" que pre-llena input
+- [ ] **Estado:** Guardar en session_state qué "rutas" están abiertas
+- [ ] **Refactor:** Componente `ArticleNetworkView` reutilizable
+
+**Prioridad:** 🟡 MEDIA (exploración avanzada)
+
+---
+
+**User Story 14.3.3: Ficha de Artículo Individual**
+> **Como** usuario,
+> **quiero** ver información completa de un artículo cuando lo selecciono,
+> **para que** pueda entender su contenido y hacer preguntas específicas sobre él.
+
+**Tareas:**
+- [ ] **Implementación:** Crear función `render_article_card()` en `app/ui_components.py`:
+  - Muestra: número de artículo, título, estructura jerárquica, texto completo
+  - Botón "Preguntar sobre este artículo"
+  - Links a artículos relacionados
+- [ ] **Integración:** Usar en vista "Navega la red" y cuando se hace clic en chips
+- [ ] **Estado:** Modal o expander para mostrar ficha
+- [ ] **Refactor:** Estilizado con CSS personalizado
+
+**Prioridad:** 🟢 BAJA (pulido)
+
+---
+
+#### **Sprint 14.4: Pulido y Detalles de UX**
+
+**User Story 14.4.1: Sidebar Optimizada**
+> **Como** usuario,
+> **quiero** controles discretos que no distraigan del chat,
+> **para que** pueda enfocarme en mi pregunta.
+
+**Tareas:**
+- [ ] **Refactor Sidebar:** Reorganizar `app/streamlit_app.py`:
+  - Sección colapsada "⚙️ Configuración Avanzada" con expander
+  - Estados visibles pero compactos:
+    - "Embeddings (Jina): ✅"
+    - "Rerank: ⚠️ Desactivado"
+  - API keys dentro de expander
+- [ ] **Responsive:** Ocultar sidebar por defecto en móvil
+- [ ] **Indicadores:** Mostrar estado de inicialización de componentes
+
+**Prioridad:** 🟢 BAJA (pulido)
+
+---
+
+**User Story 14.4.2: Microcopy Colombiano**
+> **Como** usuario colombiano,
+> **quiero** lenguaje que se sienta familiar y cercano,
+> **para que** confíe en la herramienta y la entienda mejor.
+
+**Tareas:**
+- [ ] **Auditoría de Textos:** Revisar todos los textos de UI
+- [ ] **Reemplazo:** Cambiar a tono conversacional:
+  - "Explicación" → "Te lo explico en sencillo"
+  - "Fuentes" → "Revisar artículos"
+  - "Configuración" → "Ajustes"
+- [ ] **Sugerencias:** Frases como:
+  - "Si me dices tu tipo de contrato, te respondo mejor"
+  - "¿Quieres que profundice?"
+- [ ] **Testing:** Validar con usuarios colombianos
+
+**Prioridad:** 🟢 BAJA (accesibilidad cultural)
+
+---
+
+**User Story 14.4.3: Banner de Privacidad Mejorado**
+> **Como** usuario,
+> **quiero** ser recordado de no compartir información sensible,
+> **para que** proteja mi privacidad.
+
+**Tareas:**
+- [ ] **Rediseño:** Banner discreto pero persistente
+- [ ] **Texto:** "Privacidad: evita compartir cédula, nombres, empresa o datos sensibles."
+- [ ] **Ubicación:** Encima del input de chat
+- [ ] **Estilo:** Color amarillo suave, no intrusivo
+
+**Prioridad:** 🟢 BAJA (privacidad)
+
+---
+
+### **Resumen de Fase 14**
+
+**Métricas de Éxito:**
+- ✅ Rate limiting funcional (0 sobrecostos)
+- ✅ Scope check bloquea ≥90% de preguntas irrelevantes
+- ✅ Respuestas cortas ≤6 líneas en promedio
+- ✅ Usuarios encuentran ≥1 artículo relacionado útil por consulta
+- ✅ Feedback positivo de usuarios en pruebas
+
+**Tiempo Estimado:** 2-3 semanas (4 sprints)
+
+**Dependencias Externas:** Ninguna
+
+**Riesgos:**
+- Complejidad de cálculo de relaciones entre artículos (mitigación: empezar con relaciones simples)
+- Cambio radical de UI puede confundir usuarios actuales (mitigación: testing incremental)
+
+**Siguiente Fase:** Fase 15 - Implementación de Sistema de Feedback (Fase 11 original)
