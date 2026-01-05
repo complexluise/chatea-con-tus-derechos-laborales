@@ -80,7 +80,7 @@ print("LangGraph compiled.")
 
 # Show the agent
 # from IPython.display import Image, display
-compiled_graph.get_graph(xray=True).draw_mermaid_png(output_file_path='assets\grafo_workflow.png')
+compiled_graph.get_graph(xray=True).draw_mermaid_png(output_file_path=r"assets\grafo_workflow.png")
 # %% Test Workflow
 
 # --- Sample Query ---
