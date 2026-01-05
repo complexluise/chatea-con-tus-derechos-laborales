@@ -1,10 +1,7 @@
-import dotenv
-
-dotenv.load_dotenv()
-
 import os
 from pathlib import Path
 
+import dotenv
 import pytest
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -17,6 +14,8 @@ from graph.rag_graph import RagGraph
 from retrieval.bm25 import BM25Retriever
 from retrieval.fusion import HybridRetriever
 from retrieval.vector_store import VectorRetriever
+
+dotenv.load_dotenv()
 
 # NOTE: For this test to run successfully, the following environment variables must be set:
 # - GOOGLE_API_KEY (for ChatGoogleGenerativeAI)
