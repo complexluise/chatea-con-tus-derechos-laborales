@@ -13,7 +13,7 @@
 
 **Un asistente conversacional que te ayuda a entender tus derechos laborales en Colombia**, basándose en el Código Sustantivo del Trabajo (CST).
 
-Haz preguntas en lenguaje natural y recibe respuestas claras con citas directas a los artículos legales relevantes.
+Haz preguntas y recibe respuestas claras con citas directas a los artículos legales relevantes.
 
 ### ⚠️ Importante
 
