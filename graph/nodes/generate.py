@@ -5,7 +5,6 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 
 from core.models import Citation, RetrievalHit
-from graph.context_suggestions import get_suggestions
 from graph.prompts import HUMAN_PROMPT_TEMPLATE, SYSTEM_PROMPT_TEMPLATE
 from graph.state import RagState
 
@@ -117,16 +116,14 @@ def generate_answer(state: RagState, llm: BaseChatModel) -> RagState:
     short_answer, detailed_explanation = _extract_sections(response_text)
 
     # Parse citations from the full response
-    citations = _parse_citations(response_text, documents)
-
-    # Get context suggestions based on the question
-    context_suggestions = get_suggestions(question)
+    citations = _parse_citations(
+        response_text, documents
+    )  # TODO: Validar comportamiento se vio que en algunos casos no se encunetran las citaciones apesar de mencionarse el articulo
 
     return {
         **state,
         "answer": response_text,
         "short_answer": short_answer,
         "detailed_explanation": detailed_explanation,
-        "context_suggestions": context_suggestions,
         "citations": citations,
     }
