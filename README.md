@@ -85,7 +85,7 @@ Este proyecto usa un sistema **RAG (Retrieval-Augmented Generation)** de última
 ### Paso 1: Clonar el Repositorio
 
 ```bash
-git clone https://github.com/tu-usuario/chatea-con-tus-derechos-laborales.git
+git clone https://github.com/complexluise/chatea-con-tus-derechos-laborales.git
 cd chatea-con-tus-derechos-laborales
 ```
 
