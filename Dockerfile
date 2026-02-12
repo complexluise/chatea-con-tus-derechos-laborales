@@ -40,7 +40,7 @@ COPY data/ ./data/
 
 # Copy index if it exists (pre-built)
 # If not, it will be created on first run
-COPY --chown=root:root faiss_index/ ./faiss_index/ 2>/dev/null || true
+COPY --chown=root:root faiss_index/ ./faiss_index/
 
 # Create necessary directories
 RUN mkdir -p /app/faiss_index /app/data
