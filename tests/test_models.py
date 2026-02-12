@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from core.models import (
     ApiKeys,
     Citation,
@@ -161,9 +159,7 @@ def test_api_keys_empty_strings_in_dotenv(tmp_path, monkeypatch):
 
     # Create .env with empty strings
     env_file = tmp_path / ".env"
-    env_file.write_text(
-        "GOOGLE_API_KEY=\n" "JINA_API_KEY=test-jina-key\n" "COHERE_API_KEY=\n"
-    )
+    env_file.write_text("GOOGLE_API_KEY=\n" "JINA_API_KEY=test-jina-key\n" "COHERE_API_KEY=\n")
 
     # Change to temp directory
     monkeypatch.chdir(tmp_path)

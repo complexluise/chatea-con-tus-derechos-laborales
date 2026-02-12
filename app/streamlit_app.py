@@ -65,9 +65,11 @@ def init_session_state():
             "Responde basándote únicamente en la evidencia provista. Cita siempre los artículos relevantes.",
         )
 
+
 init_session_state()
 
 # Sidebar for configuration
+
 
 def get_server_keys():
     """
@@ -80,16 +82,15 @@ def get_server_keys():
 
 
 with st.sidebar:
-
     # --- CTA Donación (simple y corto) ---
     st.markdown(
         """
-        ❤️ **¿Te sirve este proyecto?**  
+        ❤️ **¿Te sirve este proyecto?**
         Si te gusta y quieres apoyar su desarrollo, puedes donar aquí:
-        
+
         <a href='https://ko-fi.com/luhig' target='_blank'>
-            <img height='36' style='border:0px;height:36px;' 
-            src='https://storage.ko-fi.com/cdn/kofi5.png?v=3' 
+            <img height='36' style='border:0px;height:36px;'
+            src='https://storage.ko-fi.com/cdn/kofi5.png?v=3'
             border='0' alt='Donar en Ko-fi' />
         </a>
         """,
@@ -113,9 +114,7 @@ with st.sidebar:
     using_server = bool(server_google and server_jina)
 
     if mode == "Automático (recomendado)":
-        st.caption(
-            "Usa una configuración estable por defecto para que empieces rápido."
-        )
+        st.caption("Usa una configuración estable por defecto para que empieces rápido.")
 
         # Parámetros automáticos (fijos)
         alpha = 0.6
@@ -148,7 +147,9 @@ with st.sidebar:
 
         if key_mode == "Usar claves del servidor (recomendado)":
             google_api_key, jina_api_key, cohere_api_key = server_google, server_jina, server_cohere
-            st.info("Se usarán claves configuradas en el servidor. No se muestran ni se solicitan al usuario.")
+            st.info(
+                "Se usarán claves configuradas en el servidor. No se muestran ni se solicitan al usuario."
+            )
         else:
             st.warning(
                 "Tus claves se usarán solo durante tu sesión. "
@@ -163,35 +164,44 @@ with st.sidebar:
         # --- Parámetros visibles pero con lenguaje simple ---
         alpha = st.slider(
             "Tipo de búsqueda (0 = literal, 1 = semántica)",
-            0.0, 1.0, 0.6, 0.1,
-            help="Literal busca coincidencias de palabras. Semántica entiende el significado."
+            0.0,
+            1.0,
+            0.6,
+            0.1,
+            help="Literal busca coincidencias de palabras. Semántica entiende el significado.",
         )
 
         k_final = st.slider(
             "Cantidad de fuentes usadas",
-            3, 15, 8, 1,
-            help="Más fuentes puede mejorar calidad, pero también puede ser más lento."
+            3,
+            15,
+            8,
+            1,
+            help="Más fuentes puede mejorar calidad, pero también puede ser más lento.",
         )
 
         use_rerank = st.checkbox(
             "Mejorar el orden de resultados",
             value=False,
             disabled=not bool(cohere_api_key),
-            help="Requiere Cohere. Ordena mejor las fuentes antes de responder."
+            help="Requiere Cohere. Ordena mejor las fuentes antes de responder.",
         )
 
         strict_mode = st.checkbox(
             "Solo responder si hay evidencia",
             value=False,
-            help="Evita respuestas cuando no hay suficiente soporte en las fuentes."
+            help="Evita respuestas cuando no hay suficiente soporte en las fuentes.",
         )
+
 
 @st.cache_resource
 def load_corpus() -> list[DocumentChunk]:
     """Load the CST corpus from JSONL file."""
     jsonl_path = Path("data/cst.jsonl")
     if not jsonl_path.exists():
-        st.error(f"❌ No se encontró el archivo {jsonl_path}. Por favor ejecuta el pipeline de datos primero.")
+        st.error(
+            f"❌ No se encontró el archivo {jsonl_path}. Por favor ejecuta el pipeline de datos primero."
+        )
         st.stop()
     with open(jsonl_path, encoding="utf-8") as f:
         return [DocumentChunk(**json.loads(line)) for line in f]
@@ -202,9 +212,15 @@ def initialize_rag_system(_jina_api_key: str, _google_api_key: str) -> RagGraph:
     """Initialize the RAG system with retrievers and graph. Cached."""
     corpus = load_corpus()
     bm25_retriever = BM25Retriever(corpus=corpus)
-    vector_retriever = VectorRetriever(corpus=corpus, jina_api_key=_jina_api_key, faiss_index_path=Path("faiss_index"))
-    hybrid_retriever = HybridRetriever(vector_retriever=vector_retriever, bm25_retriever=bm25_retriever, corpus=corpus)
-    llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=_google_api_key, temperature=0.0)
+    vector_retriever = VectorRetriever(
+        corpus=corpus, jina_api_key=_jina_api_key, faiss_index_path=Path("faiss_index")
+    )
+    hybrid_retriever = HybridRetriever(
+        vector_retriever=vector_retriever, bm25_retriever=bm25_retriever, corpus=corpus
+    )
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-3-flash-preview", google_api_key=_google_api_key, temperature=0.0
+    )
     rag_graph_builder = RagGraph(retriever=hybrid_retriever)
     return rag_graph_builder.build(llm=llm)
 
@@ -246,11 +262,15 @@ for message in st.session_state.messages:
 # Regular chat input
 if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
     if not google_api_key or not jina_api_key:
-        st.error("❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)")
+        st.error(
+            "❌ Por favor configura las API Keys requeridas en la barra lateral (Google y Jina)"
+        )
         st.stop()
 
-    api_keys = ApiKeys(google_api_key=google_api_key, jina_api_key=jina_api_key, cohere_api_key=cohere_api_key)
-    
+    api_keys = ApiKeys(
+        google_api_key=google_api_key, jina_api_key=jina_api_key, cohere_api_key=cohere_api_key
+    )
+
     if not st.session_state.rate_limiter.can_make_query(api_keys):
         st.error(
             "⚠️ **Límite de Consultas Alcanzado**\n\n"
@@ -274,10 +294,12 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
 
     with st.chat_message("assistant"), st.spinner("🤔 'Pensando' ..."):
         try:
-            settings = RetrievalSettings(alpha=alpha, k_final=k_final, use_rerank=use_rerank, strict_mode=strict_mode)
+            settings = RetrievalSettings(
+                alpha=alpha, k_final=k_final, use_rerank=use_rerank, strict_mode=strict_mode
+            )
             initial_state = {"question": prompt}
             result = st.session_state.rag_graph.invoke(initial_state, {"recursion_limit": 10})
-            
+
             st.session_state.rate_limiter.increment()
 
             short_answer, detailed_explanation, citations, documents = format_response(result)
@@ -289,7 +311,12 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 st.markdown("**📖 Artículos citados:**")
                 cols = st.columns(len(citations[:5]))
                 for idx, citation in enumerate(citations[:5]):
-                    cols[idx].button(f"Art. {citation.articulo}", key=f"chip_{idx}_{citation.articulo}", disabled=True, use_container_width=True)
+                    cols[idx].button(
+                        f"Art. {citation.articulo}",
+                        key=f"chip_{idx}_{citation.articulo}",
+                        disabled=True,
+                        use_container_width=True,
+                    )
 
             if detailed_explanation:
                 with st.expander("📖 Explicación detallada"):
@@ -302,7 +329,9 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                         if doc_hit := doc_map.get(citation.chunk_id):
                             st.markdown(f"**Artículo {citation.articulo}**")
                             st.caption(f"*{citation.quote}*")
-                            with st.expander(f"Ver texto completo del Artículo {citation.articulo}"):
+                            with st.expander(
+                                f"Ver texto completo del Artículo {citation.articulo}"
+                            ):
                                 st.text(doc_hit.chunk.texto)
                             st.divider()
 
@@ -311,11 +340,25 @@ if prompt := st.chat_input("Pregunta sobre tus derechos laborales..."):
                 doc_map = {doc_hit.chunk.id: doc_hit for doc_hit in documents}
                 for citation in citations:
                     if doc_hit := doc_map.get(citation.chunk_id):
-                        sources_data.append({"articulo": doc_hit.chunk.articulo, "texto": doc_hit.chunk.texto, "quote": citation.quote})
-            
-            st.session_state.messages.append({"role": "assistant", "content": short_answer, "detailed_explanation": detailed_explanation, "sources": sources_data})
+                        sources_data.append(
+                            {
+                                "articulo": doc_hit.chunk.articulo,
+                                "texto": doc_hit.chunk.texto,
+                                "quote": citation.quote,
+                            }
+                        )
+
+            st.session_state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": short_answer,
+                    "detailed_explanation": detailed_explanation,
+                    "sources": sources_data,
+                }
+            )
 
         except Exception as e:
             st.error(f"❌ Error al procesar la pregunta: {e}")
             import traceback
+
             st.code(traceback.format_exc())
