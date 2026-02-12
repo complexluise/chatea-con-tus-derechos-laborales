@@ -77,7 +77,7 @@ def initialize_rag_system():
 
     print("Inicializando LLM...")
     llm = ChatGoogleGenerativeAI(
-        model="gemini-2.0-flash-exp",
+        model="gemini-2.5-flash",
         google_api_key=api_keys.google_api_key,
         temperature=0.0,
     )

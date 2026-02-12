@@ -27,7 +27,7 @@ def get_llm(api_keys: ApiKeys = None) -> ChatGoogleGenerativeAI:
     api_key = api_keys.google_api_key if api_keys else os.getenv("GOOGLE_API_KEY")
 
     return ChatGoogleGenerativeAI(
-        model="gemini-2.0-flash-exp",
+        model="gemini-2.5-flash",
         api_key=api_key,
         temperature=0,  # Determinístico para clasificación
     )
