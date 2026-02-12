@@ -426,6 +426,7 @@
   - Self-hosting con Docker
 - [ ] **Costos Estimados:** Tabla comparativa de costos.
 - [ ] **Configuración de Secretos:** Cómo manejar API keys en producción.
+- [x] **Soporte .env:** Asegurar que el sistema cargue variables desde `.env` cuando no estén en el entorno del sistema (útil para desarrollo local y algunos servicios de deployment).
 
 ---
 
