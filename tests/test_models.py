@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from core.models import (
     ApiKeys,
     Citation,
@@ -98,3 +100,76 @@ def test_sufficiency_result():
     assert result.ok is True
     assert result.reason == "Sufficient"
     assert result.signals == {"score": 0.9}
+
+
+def test_api_keys_loads_from_dotenv(tmp_path, monkeypatch):
+    """Test that ApiKeys loads variables from .env file when not in environment."""
+    # Unset all environment variables to ensure clean test
+    monkeypatch.delenv("JINA_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("COHERE_API_KEY", raising=False)
+
+    # Create a temporary .env file
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "GOOGLE_API_KEY=test-google-key-from-env\n"
+        "JINA_API_KEY=test-jina-key-from-env\n"
+        "COHERE_API_KEY=test-cohere-key-from-env\n"
+    )
+
+    # Change to temp directory to use the .env file
+    monkeypatch.chdir(tmp_path)
+
+    # ApiKeys should load from .env file
+    keys = ApiKeys()
+    assert keys.google_api_key == "test-google-key-from-env"
+    assert keys.jina_api_key == "test-jina-key-from-env"
+    assert keys.cohere_api_key == "test-cohere-key-from-env"
+
+
+def test_api_keys_env_vars_override_dotenv(tmp_path, monkeypatch):
+    """Test that environment variables take precedence over .env file."""
+    # Create a temporary .env file with some values
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "GOOGLE_API_KEY=env-file-google-key\n"
+        "JINA_API_KEY=env-file-jina-key\n"
+        "COHERE_API_KEY=env-file-cohere-key\n"
+    )
+
+    # Change to temp directory
+    monkeypatch.chdir(tmp_path)
+
+    # Set environment variables (these should take precedence)
+    monkeypatch.setenv("GOOGLE_API_KEY", "system-env-google-key")
+    monkeypatch.setenv("JINA_API_KEY", "system-env-jina-key")
+
+    # ApiKeys should prefer system environment variables
+    keys = ApiKeys()
+    assert keys.google_api_key == "system-env-google-key"
+    assert keys.jina_api_key == "system-env-jina-key"
+    # COHERE should come from .env since not in system env
+    assert keys.cohere_api_key == "env-file-cohere-key"
+
+
+def test_api_keys_empty_strings_in_dotenv(tmp_path, monkeypatch):
+    """Test that empty strings in .env are converted to None."""
+    # Unset environment variables
+    monkeypatch.delenv("JINA_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("COHERE_API_KEY", raising=False)
+
+    # Create .env with empty strings
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "GOOGLE_API_KEY=\n" "JINA_API_KEY=test-jina-key\n" "COHERE_API_KEY=\n"
+    )
+
+    # Change to temp directory
+    monkeypatch.chdir(tmp_path)
+
+    # Empty strings should be converted to None
+    keys = ApiKeys()
+    assert keys.google_api_key is None
+    assert keys.jina_api_key == "test-jina-key"
+    assert keys.cohere_api_key is None

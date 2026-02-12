@@ -60,6 +60,17 @@ Set these in `.env` file:
 - `JINA_API_KEY` - For embeddings (jina-embeddings-v3)
 - `COHERE_API_KEY` - Optional, for reranking
 
+**Environment Variable Loading:**
+The system uses Pydantic Settings with the following priority (highest to lowest):
+1. System environment variables (always take precedence)
+2. Variables from `.env` file (used as fallback)
+3. Default values (None for all API keys)
+
+This means:
+- For local development: Copy `.env.example` to `.env` and configure your keys
+- For production/deployment: Set environment variables in your hosting platform (Railway, Render, etc.)
+- Environment variables will override `.env` values, allowing flexible configuration per environment
+
 ## Architecture
 
 ### Core Components

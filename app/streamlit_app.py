@@ -68,36 +68,122 @@ def init_session_state():
 init_session_state()
 
 # Sidebar for configuration
+
+def get_server_keys():
+    """
+    Prioriza st.secrets (ideal en Streamlit Cloud) y luego variables de entorno.
+    """
+    google = st.secrets.get("GOOGLE_API_KEY", os.getenv("GOOGLE_API_KEY", ""))
+    jina = st.secrets.get("JINA_API_KEY", os.getenv("JINA_API_KEY", ""))
+    cohere = st.secrets.get("COHERE_API_KEY", os.getenv("COHERE_API_KEY", ""))
+    return google, jina, cohere
+
+
 with st.sidebar:
-    st.header("⚙️ Configuración")
-    st.subheader("🔑 API Keys")
-    if DEBUG:
-        st.info("🔧 **Modo DEBUG activo**: API Keys cargadas desde .env")
 
-    default_google_key = os.getenv("GOOGLE_API_KEY", "") if DEBUG else ""
-    default_jina_key = os.getenv("JINA_API_KEY", "") if DEBUG else ""
-    default_cohere_key = os.getenv("COHERE_API_KEY", "") if DEBUG else ""
-
-    google_api_key = st.text_input("Google API Key (Gemini)", value=default_google_key, type="password", help="Requerida para generar respuestas")
-    jina_api_key = st.text_input("Jina API Key", value=default_jina_key, type="password", help="Requerida para búsqueda semántica")
-    cohere_api_key = st.text_input("Cohere API Key (Opcional)", value=default_cohere_key, type="password", help="Opcional: para reranking de resultados")
-
-    st.caption(f"✅ Google Key: {'Configurada' if google_api_key else '❌ No configurada'}")
-    st.caption(f"✅ Jina Key: {'Configurada' if jina_api_key else '❌ No configurada'}")
-    st.caption(f"✅ Cohere Key: {'Configurada' if cohere_api_key else '❌ No configurada (opcional)'}")
-
+    # --- CTA Donación (simple y corto) ---
+    st.markdown(
+        """
+        ❤️ **¿Te sirve este proyecto?**  
+        Si te gusta y quieres apoyar su desarrollo, puedes donar aquí:
+        
+        <a href='https://ko-fi.com/luhig' target='_blank'>
+            <img height='36' style='border:0px;height:36px;' 
+            src='https://storage.ko-fi.com/cdn/kofi5.png?v=3' 
+            border='0' alt='Donar en Ko-fi' />
+        </a>
+        """,
+        unsafe_allow_html=True,
+    )
     st.divider()
 
-    st.subheader("🔍 Parámetros de Búsqueda")
-    alpha = st.slider("Alpha (Vector vs Lexical)", 0.0, 1.0, 0.6, 0.1, help="0 = Solo BM25 (lexical), 1 = Solo Vector (semántico)")
-    k_final = st.slider("Documentos Finales (k_final)", 3, 15, 8, 1, help="Número de documentos a usar como contexto")
-    use_rerank = st.checkbox("Usar Reranking (Cohere)", value=False, help="Requiere Cohere API Key", disabled=not cohere_api_key)
-    strict_mode = st.checkbox("Modo Estricto", value=False, help="No responder sin evidencia suficiente")
+    st.header("⚙️ Ajustes")
 
-    st.divider()
-    st.subheader("📊 Estado del Sistema")
-    st.success("✅ Sistema Inicializado") if st.session_state.retriever_initialized else st.warning("⚠️ Sistema No Inicializado")
+    # --- Modo Automático (default) ---
+    mode = st.radio(
+        "Modo",
+        ["Automático (recomendado)", "Avanzado"],
+        help="Automático te da buenos resultados sin configurar nada. Avanzado permite afinar la búsqueda.",
+    )
 
+    # --- Keys: siempre desde servidor por defecto ---
+    server_google, server_jina, server_cohere = get_server_keys()
+
+    # Indicador simple (sin mostrar valores)
+    using_server = bool(server_google and server_jina)
+
+    if mode == "Automático (recomendado)":
+        st.caption(
+            "Usa una configuración estable por defecto para que empieces rápido."
+        )
+
+        # Parámetros automáticos (fijos)
+        alpha = 0.6
+        k_final = 8
+        use_rerank = bool(server_cohere)  # si hay cohere en servidor, lo usa
+        strict_mode = False
+
+        # Estado de servicio (sin exponer keys)
+        if using_server:
+            st.success("¡Todo esta listo!")
+        else:
+            st.warning(
+                "Falta configuración del servidor (API keys). "
+                "Activa el modo Avanzado si quieres usar tus propias claves."
+            )
+
+    else:
+        st.caption("Opciones para usuarios que quieren controlar el comportamiento del buscador.")
+
+        # --- Control de API keys en Avanzado ---
+        key_mode = st.selectbox(
+            "Claves de API",
+            ["Usar claves del servidor (recomendado)", "Usar mis claves (BYOK)"],
+            help=(
+                "En producción es más seguro usar claves del servidor. "
+                "BYOK permite que cada usuario use sus propias claves."
+            ),
+        )
+
+        if key_mode == "Usar claves del servidor (recomendado)":
+            google_api_key, jina_api_key, cohere_api_key = server_google, server_jina, server_cohere
+            st.info("Se usarán claves configuradas en el servidor. No se muestran ni se solicitan al usuario.")
+        else:
+            st.warning(
+                "Tus claves se usarán solo durante tu sesión. "
+                # TODO: "No se recomiendan para una app pública si quieres controlar el uso."
+            )
+            google_api_key = st.text_input("Google API Key (Gemini)", type="password")
+            jina_api_key = st.text_input("Jina API Key", type="password")
+            cohere_api_key = st.text_input("Cohere API Key (opcional)", type="password")
+
+        st.divider()
+
+        # --- Parámetros visibles pero con lenguaje simple ---
+        alpha = st.slider(
+            "Tipo de búsqueda (0 = literal, 1 = semántica)",
+            0.0, 1.0, 0.6, 0.1,
+            help="Literal busca coincidencias de palabras. Semántica entiende el significado."
+        )
+
+        k_final = st.slider(
+            "Cantidad de fuentes usadas",
+            3, 15, 8, 1,
+            help="Más fuentes puede mejorar calidad, pero también puede ser más lento."
+        )
+
+        use_rerank = st.checkbox(
+            "Mejorar el orden de resultados",
+            value=False,
+            disabled=not bool(cohere_api_key),
+            help="Requiere Cohere. Ordena mejor las fuentes antes de responder."
+        )
+
+        strict_mode = st.checkbox(
+            "Solo responder si hay evidencia",
+            value=False,
+            help="Evita respuestas cuando no hay suficiente soporte en las fuentes."
+        )
 
 @st.cache_resource
 def load_corpus() -> list[DocumentChunk]:
