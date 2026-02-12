@@ -125,6 +125,7 @@ with st.sidebar:
 
         # Estado de servicio (sin exponer keys)
         if using_server:
+            google_api_key, jina_api_key, cohere_api_key = server_google, server_jina, server_cohere
             st.success("¡Todo esta listo!")
         else:
             st.warning(
