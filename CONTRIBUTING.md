@@ -72,7 +72,7 @@ git clone https://github.com/TU-USUARIO/chatea-con-tus-derechos-laborales.git
 cd chatea-con-tus-derechos-laborales
 
 # Agrega el repo original como upstream
-git remote add upstream https://github.com/REPO-ORIGINAL/chatea-con-tus-derechos-laborales.git
+git remote add upstream https://github.com/complexluise/chatea-con-tus-derechos-laborales.git
 ```
 
 ### Paso 2: Instalar Dependencias
